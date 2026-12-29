@@ -4,6 +4,7 @@ import type {Day,DuoData,ExerciseFeedback,Feel,Person} from '../lib/types';
 import {actualKey,people,sessionKey,targetLabel,unit} from '../lib/program';
 import {coupleRounds,persons,progress,resumeIndex,roundDone,setStatus,timedTarget,sessionFeel,type SetStatus} from '../lib/couple';
 import {library} from '../lib/library';
+import {lastDiscomfort} from '../lib/progression';
 import Feedback from './Feedback';
 import WorkClock from './WorkClock';
 export type GuidedActions={
@@ -15,7 +16,7 @@ export type GuidedActions={
  onFinish:(p:Person|'both')=>void;
 };
 export default function GuidedWorkout({day,date,data,actions,rest}:{day:Day;date:string;data:DuoData;actions:GuidedActions;rest:React.ReactNode}){
- const rounds=coupleRounds(day);
+ const rounds=coupleRounds(day,data,date);
  const [position,setPosition]=useState(()=>resumeIndex(data,date,rounds));
  const [showOverview,setShowOverview]=useState(false);
  const guideRef=useRef<HTMLElement>(null);
@@ -31,9 +32,9 @@ export default function GuidedWorkout({day,date,data,actions,rest}:{day:Day;date
  const e=current.assigned[p],s=current.round;
  if(!e||s>=e.prescription[1])return <article className="person-panel waiting" key={p}><span className="profile-label">{people[p]}</span><h3>Récupération</h3><p className="muted">Aucune série prévue pour toi à cette étape.</p></article>;
  const [name,sets]=e.prescription,k=sessionKey(date,p,e.index),ak=actualKey(date,p,e.index,s),status=setStatus(data,date,p,e.index,s),fb=data.exerciseFeedback?.[k]??{};
- const label=people[p]+' – '+name,blocked=fb.feel==='Inconfort';
+ const label=people[p]+' – '+name,blocked=fb.feel==='Inconfort',pain=lastDiscomfort(data,p,name,date);
  return <article key={p+e.index+':'+s} className={'person-panel '+(status==='completed'?'is-complete':status==='skipped'?'is-skipped':'')}>
- <span className="profile-label">{people[p]}</span><h3>{name}</h3><div className="prescription">{targetLabel(e.prescription)}</div><small>Série {s+1}/{sets}</small>
+ <span className="profile-label">{people[p]}</span><h3>{name}</h3><div className="prescription">{targetLabel(e.prescription)}</div><small>Série {s+1}/{sets}</small>{pain&&!blocked&&<p className="status error">Inconfort signalé. Ne reprenez pas si douloureux.</p>}
  <details className="technique"><summary>Technique</summary><p>{library[name]?.[1]}</p><p>{library[name]?.[2]}</p></details>
  <WorkClock label={label} target={timedTarget(e.prescription)} disabled={status!=='pending'||blocked} onRecord={n=>actions.onActual(p,e.index,s,String(n))}/>
  <label><small>Réalisé ({unit(e.prescription)})</small><input type="number" min={0} max={600} step={1} inputMode="numeric" aria-label={label+' – Réalisé, série '+(s+1)} value={data.actual[ak]??''} placeholder="—" onChange={ev=>actions.onActual(p,e.index,s,ev.target.value)}/></label>
