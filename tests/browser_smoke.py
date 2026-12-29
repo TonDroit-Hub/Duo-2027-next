@@ -38,6 +38,7 @@ with sync_playwright() as pw:
             page.get_by_role("button",name="Séance",exact=True).click()
             page.get_by_label("Jour",exact=True).select_option("1")
             page.get_by_role("button",name="Ensemble",exact=True).click()
+            page.get_by_role("button",name="Liste complète",exact=True).click()
             expect(page.get_by_role("heading",name="Toi",exact=True)).to_be_visible()
             expect(page.get_by_role("heading",name="Ton épouse",exact=True)).to_be_visible()
             check=page.get_by_role("checkbox",name="Toi – Pompes murales – Série 1",exact=True)
