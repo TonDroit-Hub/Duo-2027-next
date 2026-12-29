@@ -6,7 +6,9 @@ export type Prescription = [name: string, sets: number, target: number | string]
 export type TrainingPlans = Record<Day, Record<Person, Prescription[]>>;
 export type ExerciseLibrary = Record<string, [muscles: string, execution: string, avoid: string, easier: string, progression: string]>;
 export type Feel = 'Facile' | 'Adapté' | 'Difficile' | 'Inconfort';
-export type ActualExercise = { name: string; sets: (number | null)[] };
+export type Technique = 'Propre' | 'À améliorer';
+export type ExerciseFeedback = { feel?: Feel; technique?: Technique };
+export type ActualExercise = { name: string; sets: (number | null)[]; feedback?: ExerciseFeedback; skipped?: number[]; completedSets?: boolean[] };
 export type CompletedSession = { date: string; p: Person; day: Day; feel: string; done: number; total: number; actual?: ActualExercise[] };
 export type Measurement = { date: string; p: Person; w: string | number; waist: string | number };
 /** Schema compatible with DUO 0.1–0.3; unknown top-level fields preserved. */
@@ -14,6 +16,9 @@ export type DuoData = {
   sessions: Record<string, (boolean | null)[]>;
   actual: Record<string, number>;
   completed: Record<string, CompletedSession>;
+  skipped?: Record<string, true>;
+  exerciseFeedback?: Record<string, ExerciseFeedback>;
+  sessionFeels?: Record<string, Feel>;
   measures: Measurement[];
   [key: string]: unknown;
 };
