@@ -10,3 +10,12 @@ button{min-height:44px;touch-action:manipulation}button:focus-visible,input:focu
 @media(max-width:340px){.duo-cards{grid-template-columns:1fr}.guided-actions{flex-wrap:wrap}}
 
 .guided{scroll-margin-top:120px}@media(min-width:520px){.guided{scroll-margin-top:68px}}
+/* Progression, accessible on the two iPhone viewport sizes. */
+@media(min-width:520px){nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.progression-overview .set-check{display:flex;align-items:center;gap:4px;min-height:44px}
+.progression-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.progression-counts>div{background:#19221e;border:1px solid #56665c;border-radius:12px;padding:12px}
+.progression-counts strong{display:block;font-size:26px}
+.progression-card{border:1px solid #48594e}.progression-card.review{border-color:#bf8f79}.progression-card.increase{border-color:#8fa689}.progression-card.reduce{border-color:#d5b17e}
+.progression-card h3{margin:12px 0 8px;font-size:20px}.decision{font-size:12px;font-weight:700;padding:5px 8px;border-radius:7px;background:#334238;color:#c5d2c2}.decision.increase{background:#d1e2b6;color:#203725}.decision.reduce,.decision.scheduled{background:#dfc6a1;color:#352b1f}.decision.review{background:#f1c6aa;color:#4b2d20}
+.target-summary{font-size:17px;font-weight:650;margin-top:4px}.next-target{background:#1a281e;border:1px solid #536a53;border-radius:10px;padding:11px;margin:10px 0}.next-target strong,.next-target small{display:block}.next-target strong{margin-top:5px;font-size:18px;color:#dbe8ca}.progression-evidence{margin-top:12px;color:#c7d2c5}.progression-evidence summary{cursor:pointer;min-height:36px;padding:5px 0}.evidence-row{display:grid;gap:4px;border-top:1px solid #56665c;padding:8px 0}
