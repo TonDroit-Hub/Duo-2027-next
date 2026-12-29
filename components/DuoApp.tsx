@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import type {Day,DuoData,Feel,Measurement,Page,Person,Profile} from '../lib/types';
+import type {Day,DuoData,Feel,Measurement,Page,Person,Profile,ExerciseFeedback} from '../lib/types';
 import {actualKey,people,sessionKey,weekDate,workout} from '../lib/program';
 import {decodeBackup,downloadBackup,emptyData,KEY} from '../lib/storage';
 import {library} from '../lib/library';
@@ -10,15 +10,17 @@ import Measurements from './Measurements';
 import ProgramInfo from './ProgramInfo';
 import ExerciseDetails from './ExerciseDetails';
 import RestTimer from './RestTimer';
+import GuidedWorkout from './GuidedWorkout';
+import {changeSet,stopExercise,saveFeedback,sessionFeel,snapshot,progress,type SetStatus} from '../lib/couple';
 const tabs: [Page,string][]=[['today','Séance'],['history','Historique'],['measure','Mesures'],['library','Exercices'],['info','Programme']];
-const defaultFeels=():Record<Person,Feel>=>({A:'Adapté',B:'Adapté'});
+
 export default function DuoApp(){
  const [data,setData]=useState<DuoData|null>(null);
  const dataRef=useRef<DuoData|null>(null);
  const [loadError,setLoadError]=useState(false),[rawBackup,setRawBackup]=useState<string|null>(null);
  const [message,setMessage]=useState(''),[page,setPage]=useState<Page>('today'),[detail,setDetail]=useState<string|null>(null);
  const [profile,setProfile]=useState<Profile>('A'),[day,setDay]=useState<Day>(0),[date,setDate]=useState('');
- const [feels,setFeels]=useState(defaultFeels);
+ const [guided,setGuided]=useState(true);
  const [deadline,setDeadline]=useState<number|null>(null),[remaining,setRemaining]=useState(0);
  const [offline,setOffline]=useState('initialisation…'),[update,setUpdate]=useState(false);
  useEffect(()=>{
@@ -54,21 +56,28 @@ export default function DuoApp(){
    }catch{setMessage('Impossible de sauvegarder. Exportez vos données et vérifiez le stockage du navigateur.');return false;}
  },[]);
  function go(p:Page){setPage(p);setDetail(null);setMessage('');window.scrollTo(0,0);}
- function selectDay(d:Day){setDay(d);setDate(weekDate(d));setFeels(defaultFeels());setMessage('');}
+ function selectDay(d:Day){setDay(d);setDate(weekDate(d));setMessage('');}
  function openDetail(name:string){setDetail(name);window.scrollTo(0,0);}
- function toggle(p:Person,i:number,s:number,v:boolean){const k=sessionKey(date,p,i);commit(d=>{const sets=[...(d.sessions[k]??[])];sets[s]=v;return {...d,sessions:{...d.sessions,[k]:sets}};});}
+ function status(p:Person,i:number,s:number,v:SetStatus){
+   commit(d=>changeSet(d,date,p,i,s,v));
+ }
+ function toggle(p:Person,i:number,s:number,v:boolean){status(p,i,s,v?'completed':'pending');}
+ function feedback(p:Person,i:number,v:ExerciseFeedback){commit(d=>saveFeedback(d,date,p,i,v));}
+ function stop(p:Person,i:number){commit(d=>stopExercise(d,date,day,p,i));}
+ function feel(p:Person,v:Feel){commit(d=>({...d,sessionFeels:{...d.sessionFeels,[date+p]:v}}));}
  function record(p:Person,i:number,s:number,value:string){
    const k=actualKey(date,p,i,s),n=Number(value);
    if(value!==''&&(!Number.isInteger(n)||n<0||n>600)){setMessage('Entrer un entier entre 0 et 600.');return;}
    commit(d=>{const actual={...d.actual};if(value==='')delete actual[k];else actual[k]=n;return {...d,actual};});
  }
- function finish(p:Person){
+ function finish(p:Person|'both'){
    if(!data)return;
-   const plan=workout(day,p),total=plan.reduce((n,x)=>n+x[1],0);
-   const count=(d:DuoData)=>plan.reduce((n,x,i)=>n+Array.from({length:x[1]},(_,s)=>!!d.sessions[sessionKey(date,p,i)]?.[s]).filter(Boolean).length,0);
-   if(count(data)<total&&!window.confirm('Toutes les séries ne sont pas cochées. Enregistrer quand même ?'))return;
-   if(data.completed[date+p]&&!window.confirm('Mettre à jour cette séance déjà enregistrée ?'))return;
-   if(commit(d=>({...d,completed:{...d.completed,[date+p]:{date,p,day,feel:feels[p],done:count(d),total,actual:plan.map(([name,sets],i)=>({name,sets:Array.from({length:sets},(_,s)=>d.actual[actualKey(date,p,i,s)]??null)}))}}})))setMessage('Séance enregistrée pour '+people[p]+' !');
+   const who:Person[]=p==='both'?['A','B']:[p];
+   if(who.some(id=>progress(data,date,day,id).pending>0)&&!window.confirm('Certaines séries restent à faire. Enregistrer quand même ?'))return;
+   if(who.some(id=>data.completed[date+id])&&!window.confirm('Mettre à jour la ou les séances déjà enregistrées ?'))return;
+   if(commit(d=>{const completed={...d.completed};for(const id of who)completed[date+id]=snapshot(d,date,day,id);return {...d,completed};})){
+      setMessage(p==='both'?'Les deux séances sont enregistrées.':'Séance enregistrée pour '+people[p]+' !');
+   }
  }
  function addMeasure(m:Measurement){const ok=commit(d=>({...d,measures:[...d.measures,m]}));if(ok)setMessage('Mensurations enregistrées.');return ok;}
  function exportData(){if(data)downloadBackup(JSON.stringify(data,null,2));}
@@ -79,14 +88,17 @@ export default function DuoApp(){
    }catch{setMessage('Sauvegarde invalide ou illisible. Aucune donnée n’a été remplacée.');}
  }
  function startTimer(n:number){setRemaining(n);setDeadline(n?Date.now()+n*1000:null);}
+ function pauseTimer(){if(deadline!==null){setRemaining(Math.max(0,Math.ceil((deadline-Date.now())/1000)));setDeadline(null);}else if(remaining>0)setDeadline(Date.now()+remaining*1000);}
+ const rest=<RestTimer remaining={remaining} onStart={startTimer} running={deadline!==null} onPause={pauseTimer}/>;
+ const actions={onStatus:status,onActual:record,onFeedback:feedback,onStop:stop,onFeel:feel,onFinish:finish};
  const tick=useCallback(()=>{if(deadline!==null){const n=Math.max(0,Math.ceil((deadline-Date.now())/1000));setRemaining(n);if(!n)setDeadline(null);}},[deadline]);
  // Timer remains active across the five views; wall-clock time is used after backgrounding.
  useEffect(()=>{if(deadline===null)return;tick();const id=window.setInterval(tick,250);document.addEventListener('visibilitychange',tick);return()=>{window.clearInterval(id);document.removeEventListener('visibilitychange',tick);};},[deadline,tick]);
- return <><header><div className="topline"><div className="tag">DUO / 2027</div><small>v0.4</small></div><h1>Un jour à la fois.</h1></header>
+ return <><header><div className="topline"><div className="tag">DUO / 2027</div><small>v0.5</small></div><h1>Un jour à la fois.</h1></header>
  {update&&<aside className="status">Une mise à jour est prête. <button onClick={()=>window.location.reload()}>Recharger</button></aside>}
  {loadError?<main><section className="error"><h2>Sauvegarde inaccessible</h2><p>Vos données n’ont pas été écrasées. Exportez la copie brute si elle est accessible, ou restaurez votre sauvegarde JSON valide.</p>{rawBackup!==null&&<button onClick={()=>downloadBackup(rawBackup,'duo-sauvegarde-brute.json')}>Exporter la copie brute</button>}<label>Restaurer une sauvegarde JSON<input type="file" accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];if(f)void importData(f);e.target.value='';}}/></label></section>{message&&<p role="status">{message}</p>}</main>:!data?<main><section>Chargement de vos données locales…</section></main>:<>
  <nav aria-label="Navigation principale">{tabs.map(([v,l])=><button key={v} aria-current={page===v?'page':undefined} className={page===v?'active':''} onClick={()=>go(v)}>{l}</button>)}</nav>
  {message&&<p role="status" className={'status '+(/invalid|Impossible|Entrer/.test(message)?'error':'success')}>{message}</p>}
- <main>{detail?<ExerciseDetails name={detail} onBack={()=>{setDetail(null);}}/>:page==='today'?<><Workout {...{day,date,profile,data,feels}} onDay={selectDay} onProfile={setProfile} onCheck={toggle} onActual={record} onFeel={(p,v)=>setFeels(f=>({...f,[p]:v}))} onFinish={finish} onDetail={openDetail}/><RestTimer remaining={remaining} onStart={startTimer}/><p className="muted">Si douleur articulaire nette, arrêter l’exercice. Ne pas s’entraîner à travers une douleur qui augmente.</p></>:page==='history'?<History data={data}/>:page==='measure'?<Measurements data={data} onAdd={addMeasure}/>:page==='library'?<><h2>Bibliothèque des exercices</h2><p>Choisissez un mouvement pour voir les consignes et variantes.</p><section className="lib-list">{Object.keys(library).map(n=><button key={n} onClick={()=>openDetail(n)}>{n}</button>)}</section></>:<ProgramInfo onExport={exportData} onImport={importData} offline={offline}/>}</main></>}
+ <main>{detail?<ExerciseDetails name={detail} onBack={()=>{setDetail(null);}}/>:page==='today'?<><Workout {...{day,date,profile,data}} feels={{A:sessionFeel(data,date,'A'),B:sessionFeel(data,date,'B')}} onDay={selectDay} onProfile={setProfile} onCheck={toggle} onActual={record} onFeel={feel} onFinish={finish} onDetail={openDetail} guided={guided} onGuided={setGuided} onStatus={status} onFeedback={feedback} onStop={stop} guide={<GuidedWorkout key={date} {...{day,date,data,actions,rest}}/>}/>{!(profile==='both'&&guided)&&rest}<p className="muted">Si douleur articulaire nette, arrêter l’exercice. Ne pas s’entraîner à travers une douleur qui augmente.</p></>:page==='history'?<History data={data}/>:page==='measure'?<Measurements data={data} onAdd={addMeasure}/>:page==='library'?<><h2>Bibliothèque des exercices</h2><p>Choisissez un mouvement pour voir les consignes et variantes.</p><section className="lib-list">{Object.keys(library).map(n=><button key={n} onClick={()=>openDetail(n)}>{n}</button>)}</section></>:<ProgramInfo onExport={exportData} onImport={importData} offline={offline}/>}</main></>}
  <footer>Données conservées dans ce navigateur. Pas de synchronisation entre appareils dans cette version.</footer></>;
 }
