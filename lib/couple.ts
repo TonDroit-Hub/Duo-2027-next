@@ -1,5 +1,6 @@
 import type { Day, DuoData, Person, Prescription, Feel, ExerciseFeedback, CompletedSession } from './types';
 import { actualKey,sessionKey,unit,workout } from './program.ts';
+import { effectiveWorkout } from './progression.ts';
 export const persons=['A','B'] as const;
 export type AssignedExercise={p:Person;index:number;prescription:Prescription};
 export type Block=Partial<Record<Person,AssignedExercise>>;
@@ -14,8 +15,8 @@ function family(name:string){
 }
 /** Longest common subsequence alignment: never changes the original exercises,
  * their indices, their order, or their volume for either person. */
-export function coupleBlocks(day:Day):Block[]{
- const [a,b]=persons.map(p=>workout(day,p).map((prescription,index)=>({p,index,prescription})));
+export function coupleBlocks(day:Day,data?:DuoData,date?:string):Block[]{
+ const [a,b]=persons.map(p=>(data&&date?effectiveWorkout(data,date,day,p):workout(day,p)).map((prescription,index)=>({p,index,prescription})));
  const equal=(i:number,j:number)=>family(a[i].prescription[0])===family(b[j].prescription[0]);
  const dp=Array.from({length:a.length+1},()=>Array<number>(b.length+1).fill(0));
  for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)dp[i][j]=equal(i,j)?1+dp[i+1][j+1]:Math.max(dp[i+1][j],dp[i][j+1]);
@@ -27,8 +28,8 @@ export function coupleBlocks(day:Day):Block[]{
  }
  return out;
 }
-export function coupleRounds(day:Day):Round[]{
- return coupleBlocks(day).flatMap((assigned,block)=>{
+export function coupleRounds(day:Day,data?:DuoData,date?:string):Round[]{
+ return coupleBlocks(day,data,date).flatMap((assigned,block)=>{
   const rounds=Math.max(...persons.map(p=>assigned[p]?.prescription[1]??0));
   return Array.from({length:rounds},(_,round)=>({block,round,rounds,assigned}));
  });
@@ -39,7 +40,7 @@ export function setStatus(data:DuoData,date:string,p:Person,i:number,s:number):S
 }
 export function progress(data:DuoData,date:string,day:Day,p:Person){
  let total=0,done=0,skipped=0;
- workout(day,p).forEach(([,sets],i)=>{for(let s=0;s<sets;s++){total++;const status=setStatus(data,date,p,i,s);if(status==='completed')done++;if(status==='skipped')skipped++;}});
+ effectiveWorkout(data,date,day,p).forEach(([,sets],i)=>{for(let s=0;s<sets;s++){total++;const status=setStatus(data,date,p,i,s);if(status==='completed')done++;if(status==='skipped')skipped++;}});
  return {total,done,skipped,pending:total-done-skipped};
 }
 export function roundDone(data:DuoData,date:string,r:Round){
@@ -56,7 +57,7 @@ export function changeSet(data:DuoData,date:string,p:Person,i:number,s:number,st
 }
 export function stopExercise(data:DuoData,date:string,day:Day,p:Person,i:number):DuoData{
  let next=data;
- const prescription=workout(day,p)[i];
+ const prescription=effectiveWorkout(data,date,day,p)[i];
  if(!prescription)return data;
  for(let s=0;s<prescription[1];s++)if(setStatus(next,date,p,i,s)==='pending')next=changeSet(next,date,p,i,s,'skipped');
  return next;
@@ -72,10 +73,10 @@ export function sessionFeel(data:DuoData,date:string,p:Person):Feel{
 }
 export function snapshot(data:DuoData,date:string,day:Day,p:Person):CompletedSession{
  const {total,done}=progress(data,date,day,p);
- return {date,p,day,feel:sessionFeel(data,date,p),done,total,actual:workout(day,p).map(([name,sets],i)=>{
+ return {date,p,day,feel:sessionFeel(data,date,p),done,total,actual:effectiveWorkout(data,date,day,p).map(([name,sets,target],i)=>{
    const statuses=Array.from({length:sets},(_,s)=>setStatus(data,date,p,i,s));
    const feedback=data.exerciseFeedback?.[sessionKey(date,p,i)];
-   return {name,sets:statuses.map((_,s)=>data.actual[actualKey(date,p,i,s)]??null),completedSets:statuses.map(x=>x==='completed'),skipped:statuses.flatMap((x,s)=>x==='skipped'?[s]:[]),...(feedback?{feedback}:{})};
+   return {name,prescribed:{sets,target},sets:statuses.map((_,s)=>data.actual[actualKey(date,p,i,s)]??null),completedSets:statuses.map(x=>x==='completed'),skipped:statuses.flatMap((x,s)=>x==='skipped'?[s]:[]),...(feedback?{feedback}:{})};
  })};
 }
 /** The lower bound of a timed range is a timer convenience, not a new prescription. */
