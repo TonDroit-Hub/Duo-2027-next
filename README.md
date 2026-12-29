@@ -1,82 +1,72 @@
-# DUO 2027 — v0.4.0
+# DUO 2027 — v0.5.0
 
-Migration de la v0.3 fournie vers **Next.js 16 / React 19 / TypeScript 5**. Interface en français, mobile et hors ligne. Cette version vise la parité fonctionnelle, pas encore un nouveau programme sportif.
+Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisable hors ligne. La v0.5 ajoute le **mode couple hybride** sans changer les prescriptions de fondations de v0.4.
 
-## 1. Préparer le nouveau dépôt (sans modifier la v0.3)
+## Mise à jour depuis v0.4
 
-1. Sur chacun des iPhone, dans DUO 0.3 : **Programme → Exporter mes données**. Enregistrer le fichier JSON dans Fichiers avec un nom distinct par appareil. Ne pas publier ces sauvegardes dans GitHub.
-2. Décompresser le ZIP. Les fichiers `package.json`, `package-lock.json`, `app/`, `components/`, `lib/`, `public/`, `scripts/` sont directement à la racine de ce dossier.
-3. Copier les **trois PNG originaux** depuis le dossier `icons/` du dépôt stable dans `public/icons/` : `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`. Les images n'ont pas été fournies avec les sources; aucun remplacement graphique n'est imposé. Le fichier texte situé dans ce dossier peut être supprimé.
-4. Créer un dépôt privé indépendant, par exemple `duo-2027-next`. Importer le contenu décompressé (pas le ZIP ni le dossier englobant). Ne pas supprimer le dépôt stable ni son déploiement Vercel.
-5. Créer un nouveau projet Vercel depuis ce nouveau dépôt. Ne pas modifier le domaine ou le projet de la v0.3.
+1. Sur les deux iPhone, exporter les données depuis **Programme → Exporter mes données**. Conserver les JSON dans Fichiers, séparément; ne jamais les verser au dépôt.
+2. Décompresser l'archive de mise à jour; copier **son contenu** à la racine du dépôt existant `duo-2027-next`, en remplaçant les fichiers de même nom et en ajoutant les nouveaux. Conserver tous les autres fichiers (en particulier `public/icons/*.png`, le manifeste, `next.config.ts`, `vercel.json`).
+3. Valider le tout dans **un seul commit**. Aucun nouveau dépôt, projet Vercel, compte ou variable d'environnement.
+4. Attendre le déploiement de production Vercel. Garder la même URL et le même écran d'accueil.
+5. Ouvrir DUO en ligne. Si l'application affiche « Une mise à jour est prête », toucher Recharger. Au besoin fermer puis rouvrir l'application en ligne; vérifier le numéro v0.5 avant de commencer les tests.
+6. Vérifier les anciennes entrées dans Historique et Mesures. La clé locale `duo2027-v1` demeure inchangée; l'import n'est nécessaire qu'en cas de perte ou de changement d'origine. Il remplace le contenu du stockage, ne fusionne pas les sauvegardes.
 
-## 2. Réglages Vercel
-
-Les réglages figurent déjà dans `vercel.json`. Vérifier ces valeurs dans la configuration du nouveau projet.
+### Configuration Vercel conservée
 
 | Réglage | Valeur |
 |---|---|
-| Framework Preset | Other |
-| Root Directory | racine du dépôt |
-| Install Command | `npm ci` |
-| Build Command | `npm run build` |
-| Output Directory | `out` |
-| Node.js | 22.x ou 24.x |
-| Environment Variables | aucune |
+| Framework | Other |
+| Root Directory | Racine |
+| Install | `npm ci` |
+| Build | `npm run build` |
+| Output | `out` |
+| Node | 22.x ou 24.x |
+| Variables d'environnement | Aucune |
 
-**Other est volontaire.** DUO est bien compilé par Next.js; cette version utilise l'export statique de Next.js pour permettre la précache intégrale de ses ressources. Le script de production génère `out/sw.js` à partir de la liste des fichiers compilés. Vercel doit servir le résultat `out/`, non le dossier `public/`. Le dossier `out/` n'est pas à téléverser dans GitHub : il est créé au moment de la compilation. Quand DUO aura besoin de routes côté serveur, nous pourrons passer à un déploiement Next.js dynamique et revoir le mode hors ligne.
+Next.js compile en export statique. Le service worker est généré dans `out/sw.js` à chaque compilation, avec cache identifié par le contenu.
 
-## 3. Validation sur vos téléphones
+## Mode couple hybride
 
-- Attendre un déploiement Vercel réussi. Ouvrir **la nouvelle URL HTTPS** dans Safari.
-- Installer la nouvelle version depuis Partager → Sur l'écran d'accueil; l'ancienne doit rester installée. Si nécessaire sélectionner Ouvrir comme app web (selon iOS).
-- Ouvrir DUO depuis l'icône de la nouvelle version. Le stockage de la nouvelle URL est distinct : un historique vide est normal avant import.
-- Programme → Restaurer une sauvegarde JSON. Choisir la sauvegarde de cet appareil. Confirmer le remplacement des données locales de la **nouvelle** version. Vérifier les données, notamment l'historique et les mensurations. Attention : l'import remplace, il ne fusionne pas.
-- Effectuer les tests ci-dessous. Conserver le JSON original et l'ancienne version jusqu'à validation sur les deux appareils.
+Choisir **Séance → jour → Ensemble**. Le mode guidé s'affiche. « Liste complète » reste disponible.
 
-### Checklist de validation
+- Les mouvements de même famille sont associés en conservant l'ordre et les index de chaque prescription. Les séries supplémentaires d'un seul profil laissent l'autre en récupération.
+- Chaque bloc possède plusieurs séries (tours). Saisir le nombre réellement effectué, puis valider **individuellement**, ou passer la série. Une série passée n'est pas comptée comme validée. On peut annuler ce statut.
+- Chaque compteur de travail est indépendant. Pour un exercice à répétitions, le compteur indique le temps écoulé. Pour un exercice chronométré, le compte à rebours utilise la durée prescrite ou la borne basse d'un intervalle (par ex. 15 s sur 15–20 s). « Reporter » inscrit les secondes mesurées sans valider la série. Les durées ne sont pas imposées; ne pas chercher à terminer à tout prix.
+- Le repos commun 60/90 s est manuel et peut être mis en pause, repris ou arrêté.
+- Le ressenti et la qualité technique sont facultatifs et rattachés à chaque exercice, pas à chaque série. En cas d'inconfort, l'application affiche l'arrêt du mouvement et permet de passer les séries restantes sans toucher au programme du partenaire. Les séries déjà validées sont conservées.
+- La suite du tour se débloque quand les deux séries prévues ont été validées ou passées. « Plan » permet de revenir à un tour précis. « Bilan » permet de terminer même partiellement. L'application demande confirmation si des séries restent à faire.
+- Le bilan peut être enregistré par profil ou en une seule action pour les deux. Une séance par date et profil : si elle existe déjà, l'application demande confirmation avant de la mettre à jour.
+- Lors de la réouverture du mode guidé, DUO reprend au premier tour non traité; les résultats, ressentis et séries passées sont enregistrés immédiatement. Les chronomètres de travail sont réinitialisés si l'on quitte le tour; un rechargement réinitialise aussi le repos. Il n'y a pas de déclenchement ou validation automatique.
 
-1. Onglets Séance, Historique, Mesures, Exercices, Programme visibles.
-2. Chaque profil et mode Ensemble affichent les mêmes prescriptions qu'en 0.3.
-3. Fiches techniques et variantes accessibles (17 entrées d'origine, y compris deux libellés du gainage).
-4. Cocher des séries et saisir des résultats; ouvrir une fiche, revenir : les changements restent présents.
-5. Chronomètre 60/90 secondes, arrêt, passage à un autre onglet.
-6. Valider les séances de test séparément; historique, ressenti, performances.
-7. Ajouter une mesure de test et vérifier l'ancienne sauvegarde importée.
-8. Exporter une sauvegarde de la v0.4 et vérifier sa présence dans Fichiers.
-9. Dans Programme, attendre que l'état du hors-ligne soit prêt. Fermer complètement l'app; activer le mode avion; rouvrir, ouvrir les exercices et l'historique; saisir une série et vérifier qu'elle reste après réouverture.
-10. Retourner en ligne. Confirmer la version affichée v0.4. Conserver v0.3 jusqu'à validation des deux téléphones.
+### Checklist iPhone
 
-Les tests peuvent modifier des données. Après validation, restaurer la sauvegarde d'origine dans la v0.4 si l'on souhaite supprimer les entrées de test. Ne pas écraser des séances réelles nouvelles.
+- v0.5 visible après actualisation.
+- Historiques et mensurations de v0.4 encore présents.
+- Lundi, Ensemble : 12 pompes murales pour A, 8 pour B. Validation A seule ne valide pas B.
+- Passer une série, annuler, passer à la suivante.
+- Sur un mouvement supplémentaire, l'autre profil affiche Récupération.
+- Lancer les deux chronomètres indépendamment, tester pause et reprise; vérifier le repos commun.
+- Choisir un ressenti et une technique, signaler un inconfort sur un test fictif, vérifier la possibilité de passer les séries restantes.
+- Enregistrer le bilan des deux profils; vérifier historique distinct, ressenti et séries passées.
+- Switcher en Liste complète et en profil individuel : données identiques.
+- Après mise en cache, mode avion, fermeture puis réouverture, reprise au premier tour non traité.
+- Restaurer éventuellement le JSON sauvegardé pour retirer les données de test, seulement si aucune nouvelle donnée réelle ne serait perdue.
 
-## 4. Exécution locale (facultatif)
-
-Node 22 ou 24 + npm. Depuis la racine :
+## Développement
 
 ```sh
 npm ci
-npm run dev       # développement (pas de service worker)
-npm test          # tests de compatibilité du stockage et du programme
-npm run build     # compilation + export + précache PWA
-npm run typecheck # vérification TypeScript après build
-npm run preview  # serveur de l'export de production, port 4173
+npm run dev
+npm test
+npm run build
+npm run typecheck
+npm run preview
 ```
 
-Les tests navigateur facultatifs dans `tests/browser_smoke.py` nécessitent Playwright Python et Chromium. Par exemple, après installation de Playwright et de son navigateur : `python tests/browser_smoke.py` pendant que `npm run preview` est en cours. Les données utilisées sont synthétiques.
+Tests navigateur facultatifs (Python Playwright + Chromium) : `python tests/guided_browser.py` et `python tests/browser_smoke.py` lorsque le serveur `npm run preview` est démarré. Voir docs/VALIDATION.md.
 
-## 5. Architecture
+## Données et limites
 
-- `app/` : App Router, layout et page, CSS original adapté aux zones sûres iOS.
-- `components/` : navigation/orchestration, séance, chronomètre, historique, mesures, détails des exercices et programme.
-- `lib/` : prescriptions d'origine, fiches techniques, types métier, dates/identifiants et stockage.
-- `public/` : manifeste original et emplacement des icônes.
-- `scripts/` : génération du service worker à chaque compilation; cache distinct par empreinte des ressources. Les données sportives ne sont pas stockées dans ce cache.
-- `tests/` : vérifications du format de sauvegarde, dates et prescriptions, plus test d'interaction facultatif.
+La clé locale `duo2027-v1` et les champs `sessions`, `actual`, `completed`, `measures` sont maintenus. Les champs optionnels `skipped`, `exerciseFeedback` et `sessionFeels` sont ajoutés sans réécriture systématique du passé; les bilans nouvellement enregistrés intègrent les séries validées/passées et le ressenti par exercice. Les sauvegardes des anciennes versions restent importables. Une sauvegarde invalide n'écrase pas les données.
 
-## 6. Données et limites
-
-Clé locale conservée : `duo2027-v1`. Les champs `sessions`, `actual`, `completed` et `measures` gardent leur structure 0.3. Les champs supplémentaires sont conservés. Une ancienne sauvegarde sans `actual` ou `completed` reçoit des objets vides. Un JSON invalide est refusé; un contenu local illisible n'est pas écrasé automatiquement. La clé date + profil + index des exercices reste compatible. La semaine de la v0.3 démarre le dimanche; la migration ne modifie pas cette convention.
-
-Le programme est toujours celui de la v0.3 : sept jours types, deux prescriptions, 17 fiches, six phases indicatives. Objectifs annuels adaptatifs, comptes, IndexedDB, Supabase et sync ne sont pas implémentés. La logique de données est désormais séparée pour les préparer. Les résultats de bilan initiaux ne sont pas des entrées historiques de la v0.3 et n'ont pas été inventés dans la migration.
-
-Les applications web peuvent perdre leurs données locales (suppression des données du site, changement d'origine, comportement iOS). Exporter régulièrement. Avant ajout de Supabase, concevoir l'authentification, l'autorisation par profil et une stratégie de synchronisation avec résolution des conflits. Le site statique ne comporte pas d'authentification et peut être accessible à qui connaît son adresse selon les réglages d'hébergement; les données saisies restent sur l'appareil, elles ne sont pas envoyées à un serveur. Les données corporelles et sportives sont personnelles : ne jamais envoyer les sauvegardes dans le dépôt.
+Les 7 journées types, les deux prescriptions et les 17 fiches techniques restent identiques. Il n'y a ni progression automatique, ni calendrier annuel dynamique, ni authentification, ni synchronisation Supabase. Deux téléphones conservent des données distinctes; le mode couple est un écran commun sur un même appareil. Exporter régulièrement, car le stockage local peut être effacé par le système ou une suppression des données du site.
