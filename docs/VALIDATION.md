@@ -1,30 +1,25 @@
-# Validation technique de DUO 0.4
+# Validation technique — DUO 0.5
 
 ## Périmètre
 
-Migration à partir des trois fichiers transmis de DUO 0.3. Les trois PNG d'origine n'étaient pas fournis.
+Source de départ : archive v0.4 Next.js précédemment livrée et validée par les utilisateurs. Aucun accès ni publication directe sur leur dépôt ou domaine. Prescriptions, bibliothèque, icônes à conserver et configuration Vercel inchangées.
 
-## Tests effectués
+## Vérifications réalisées
 
-- Installation des dépendances et création de package-lock.json : réussies.
-- Compilation Next.js de production, TypeScript et export statique : réussis.
-- Tests unitaires Node : 5/5 réussis.
-- Test de fumée navigateur Chromium aux résolutions 375 × 812 et 390 × 844 : 2/2 réussis.
-  - Restauration d'une sauvegarde synthétique compatible v0.3 et vérification de son contenu.
-  - Deux profils, séries cochées, résultats numériques, navigation et retour depuis une fiche.
-  - Historique distinct pour les deux profils, mensurations, chronomètre.
-  - Affichage de 17 entrées bibliothèque, export JSON, rejet d'un JSON invalide.
-  - Réouverture en mode hors ligne dans un nouvel onglet avec la session de stockage existante et les résultats conservés.
-  - Aucun débordement horizontal sur la séance testée, aucune exception JavaScript détectée.
-- Inspection visuelle de la séance sur écran 390 × 844.
+- Compilation de production Next.js : réussie, TypeScript compris.
+- Tests unitaires : **11/11** (5 compatibilité v0.3/v0.4 et 6 nouveaux tests de mode couple ; vérification des 7 jours pour les deux profils).
+- Tests Chromium mode guidé : deux tailles d'écran, 375 × 812 et 390 × 844.
+  - Appariement et récupération du partenaire quand aucune série n'est prévue.
+  - Statuts indépendants, passer/annuler, blocage du tour jusqu'à résolution, ressenti, technique et arrêt en cas d'inconfort.
+  - Chronomètres individuels avec pause, compte à rebours seconds, inscription explicite de la durée, repos commun.
+  - Bilan partiel des deux profils, sauvegarde locale et historique, export/import sans perte.
+  - Après fermeture de l'onglet et réouverture hors ligne, reprise au premier tour non traité.
+- Tests Chromium de non-régression : les deux tailles précédentes (séances en liste, profils, fiches, mensurations, historique, ancien import JSON, chronomètre, export, rejet de JSON invalide, hors ligne).
+- Test de mise à jour sur **la même origine locale** : v0.4 ouverte avec une série enregistrée ; publication simulée v0.5 ; notification et rechargement ; remplacement du cache ; sauvegarde identique octet pour octet ; réouverture hors ligne.
+- Inspection visuelle du mode guidé sur écran mobile.
 
-Le test PWA s'est déroulé avec des PNG de test dans le dossier de sortie généré pour vérifier la précache et reproduire le déploiement avec les chemins attendus. Ces PNG temporaires ne figurent pas dans le projet livré; remettre les trois icônes d'origine dans public/icons avant le déploiement.
+Pour les tests PWA, les PNG temporaires utilisés dans les builds locaux ne sont pas livrés dans l'archive. Les trois véritables icônes restent dans le dépôt de l'utilisateur.
 
-## À confirmer
+## Reste à confirmer par l'utilisateur
 
-- Installation et stockage Safari/écran d'accueil sur les iPhone 11 Pro et 12 réels.
-- Import des véritables sauvegardes de chaque appareil.
-- Comportement du service worker sous HTTPS Vercel et lors d'une mise à jour réelle.
-- Aucune synchronisation distante ni authentification en 0.4.
-
-Les données de test sont fictives; aucun export de performances personnelles n'est inclus dans ce projet.
+Comportement sur le domaine Vercel réel et sur Safari des iPhone 11 Pro et 12. Le projet stable n'a pas été modifié. Les chronomètres actifs ne survivent pas à un rechargement; les performances, ressentis et séries passées sont persistants. La collecte ne déclenche pas de progression automatique. Pas de synchronisation entre téléphones.
