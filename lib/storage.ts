@@ -1,5 +1,6 @@
 import type { DuoData, Prescription } from './types';
 import { eligible,validDay,weekday,variants,adjusted } from './progression.ts';
+import {annualWorkout,inYear,SCHEDULE} from './calendar.ts';
 import { workout } from './program.ts';
 export const KEY = 'duo2027-v1';
 export const emptyData = (): DuoData => ({ sessions:{}, measures:[], actual:{}, completed:{} });
@@ -41,18 +42,20 @@ export function decodeBackup(raw:string): DuoData {
     if(!allowedCache.has(key))allowedCache.set(key,new Set([base[2],...Array.from({length:61},(_,i)=>adjusted(base,i-30)[2])]));
     return allowedCache.get(key)!.has(target as number|string);
   };
+  const schedule=d.schedule??{};
+  if(!object(schedule)||!Object.entries(schedule).every(([key,v])=>/^2027-\d{2}-\d{2}[AB]$/.test(key)&&validDay(key.slice(0,10))&&inYear(key.slice(0,10))&&v===SCHEDULE&&object(d.prescriptions)&&Array.isArray(d.prescriptions[key])))throw new Error('Calendrier invalide.');
   if(d.prescriptions!==undefined){
     if(!object(d.prescriptions))throw new Error('Prescriptions invalides.');
     for(const [k,list] of Object.entries(d.prescriptions)){
       const m=k.match(/^(\d{4}-\d{2}-\d{2})([AB])$/);
       if(!m||!validDay(m[1])||!Array.isArray(list))throw new Error('Prescription invalide.');
-      const base=workout(weekday(m[1]),m[2] as 'A'|'B');
+      const base=schedule[k]===SCHEDULE?annualWorkout(m[1],m[2] as 'A'|'B'):workout(weekday(m[1]),m[2] as 'A'|'B');
       if(list.length!==base.length||!list.every((v,i)=>Array.isArray(v)&&v.length===3&&v[0]===base[i][0]&&allowed(base[i],v[2],v[1])))throw new Error('Prescription invalide.');
     }
   }
   for(const r of Object.values(completed)){
     if(!object(r)||!Array.isArray(r.actual))continue;
-    const base=workout(r.day as 0|1|2|3|4|5|6,r.p as 'A'|'B');
+    const base=schedule[String(r.date)+String(r.p)]===SCHEDULE?annualWorkout(String(r.date),r.p as 'A'|'B'):workout(r.day as 0|1|2|3|4|5|6,r.p as 'A'|'B');
     for(const a of r.actual){
       if(!object(a)||a.prescribed===undefined)continue;
       const original=base.find(x=>x[0]===a.name);

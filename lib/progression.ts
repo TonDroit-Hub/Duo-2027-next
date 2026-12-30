@@ -1,5 +1,6 @@
 import type {Day,DuoData,Person,Prescription,ProgressionChange,ActualExercise,CompletedSession} from './types';
 import {workout,sessionKey,unit,localDate,targetLabel} from './program.ts';
+import {annualDay,annualWorkout,inYear,recordedBase,tagged,SCHEDULE} from './calendar.ts';
 export const daysOfWeek=[0,1,2,3,4,5,6] as const;
 // A deliberately narrow whitelist. Never automatically change exercise variants or mobility/cardio.
 const trainableNames=new Set(['Pompes murales','Pompes inclinées sur support stable','Squats contrôlés','Assis-debout sur chaise','Pont fessier','Élévations mollets','Gainage sur avant-bras','Gainage avant-bras','Gainage au mur','Dead bug lent','Dead bug simplifié']);
@@ -45,11 +46,11 @@ function legacyActivity(d:DuoData,date:string,p:Person){
  [d.sessions,d.actual,d.skipped??{},d.exerciseFeedback??{}].some(record=>Object.keys(record).some(k=>k.startsWith(prefix)));
 }
 export function effectiveWorkout(d:DuoData,date:string,day:Day,p:Person):Prescription[]{
- const original=workout(day,p);
+ const original=inYear(date)?annualWorkout(date,p):workout(day,p);
  // A started session (including an earlier version's draft) is fixed permanently.
  const fixed=d.prescriptions?.[date+p];
  if(fixed)return fixed;
- if(legacyActivity(d,date,p))return original;
+ if(legacyActivity(d,date,p)&&!tagged(d,date,p))return workout(day,p);
  return original.map(x=>{
   const change=activeChange(d,p,x[0],date);
   // A newly reported discomfort vetoes an increase on unstarted sessions.
@@ -62,17 +63,18 @@ export function effectiveWorkout(d:DuoData,date:string,day:Day,p:Person):Prescri
 }
 export function freezeWorkout(d:DuoData,date:string,day:Day,p:Person):DuoData{
  if(d.prescriptions?.[date+p])return d;
- return {...d,prescriptions:{...d.prescriptions,[date+p]:effectiveWorkout(d,date,day,p).map(x=>[...x] as Prescription)}};
+ const fresh=inYear(date)&&!legacyActivity(d,date,p);
+ return {...d,...(fresh?{schedule:{...d.schedule,[date+p]:SCHEDULE}}:{}),prescriptions:{...d.prescriptions,[date+p]:effectiveWorkout(d,date,day,p).map(x=>[...x] as Prescription)}};
 }
-export type Evidence={date:string;session:CompletedSession;entry:ActualExercise;prescription:Prescription|null;base:Prescription|null};
+export type Evidence={date:string;session:CompletedSession;entry:ActualExercise;prescription:Prescription|null;base:Prescription|null;light:boolean};
 function history(d:DuoData,p:Person,name:string,today:string):Evidence[]{
  const byDate=new Map<string,Evidence>();
  for(const r of Object.values(d.completed).filter(r=>r.p===p&&r.date<=today&&validDay(r.date)).sort((a,b)=>b.date.localeCompare(a.date))){
   const entry=r.actual?.find(x=>x.name===name);if(!entry||byDate.has(r.date))continue;
-  const base=workout(r.day,p).find(x=>x[0]===name)??null;
+  const base=recordedBase(d,r.date,r.day,p).find(x=>x[0]===name)??null;
   const saved=d.prescriptions?.[r.date+p]?.find(x=>x[0]===name);
   const prescription:Prescription|null=entry.prescribed?[name,entry.prescribed.sets,entry.prescribed.target]:saved??(base&&!activeChange(d,p,name,r.date)?base:null);
-  byDate.set(r.date,{date:r.date,session:r,entry,prescription,base});
+  byDate.set(r.date,{date:r.date,session:r,entry,prescription,base,light:tagged(d,r.date,p)&&annualDay(r.date).light});
  }
  return [...byDate.values()];
 }
@@ -84,7 +86,7 @@ export function lastDiscomfort(d:DuoData,p:Person,name:string,until:string):stri
  for(const [key,fb] of Object.entries(d.exerciseFeedback??{})){
   const m=key.match(/^(\d{4}-\d{2}-\d{2})([AB])(\d+)$/);
   if(!m||m[2]!==p||m[1]>until||!validDay(m[1])||!fb.feel)continue;
-  const nameAt=workout(weekday(m[1]),p)[Number(m[3])]?.[0];
+  const nameAt=(d.prescriptions?.[m[1]+p]??recordedBase(d,m[1],weekday(m[1]),p))[Number(m[3])]?.[0];
   if(nameAt===name){
    // Draft feedback is the current observation for that date.
    const same=events.findIndex(e=>e.date===m[1]);if(same>=0)events.splice(same,1);
@@ -128,12 +130,12 @@ export function recommendation(d:DuoData,p:Person,name:string,today:string):Reco
   if(currentOffset>-30&&hasChange(p,name,currentOffset,currentOffset-1))return rec('reduce','Dernière séance : difficulté élevée ou technique à améliorer. Une légère réduction est proposée.',{nextOffset:currentOffset-1});
   return rec('review','Le seuil minimal est atteint. Réévaluer la variante ou le mouvement avant de continuer.');
  }
- if(evidence.length>=2&&evidence.slice(0,2).every(e=>current(e)&&cleanHit(e))){
+ if(evidence.length>=2&&evidence.slice(0,2).every(e=>!e.light&&current(e)&&cleanHit(e))){
   if(currentOffset<30&&hasChange(p,name,currentOffset,currentOffset+1))return rec('increase','Deux séances récentes distinctes : toutes les séries validées, objectif haut atteint, ressenti facile et technique propre.',{nextOffset:currentOffset+1});
   return rec('hold','Plafond du moteur atteint. Maintenir; une variante pourra être étudiée séparément.');
  }
  if(!f?.feel||!f.technique||!recent.entry.completedSets||recent.entry.sets.some(v=>v===null))return rec('observe','Il manque des résultats, le ressenti ou la technique pour décider d’une progression.');
- return rec('hold','Maintenir la prescription. Deux séances complètes et faciles sont nécessaires avant une augmentation.');
+ return rec('hold','Maintenir la prescription. Deux séances complètes et faciles hors semaine allégée sont nécessaires avant une augmentation.');
 }
 export function descriptions(p:Person,name:string,offset:number):string[]{
  return [...new Set(daysOfWeek.flatMap(day=>workout(day,p).filter(x=>x[0]===name).map(x=>{
