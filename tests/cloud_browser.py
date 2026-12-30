@@ -2,7 +2,8 @@
 Real SDK, static app, service worker, network/offline, localStorage and compare-and-swap.
 The schema itself is independently tested in schema-integration.mjs.
 """
-import os,json,base64,re,copy
+import os,json,base64,re,copy,tempfile
+from pathlib import Path
 from datetime import datetime,timezone
 from zoneinfo import ZoneInfo
 from urllib.parse import urlparse,parse_qs
@@ -51,7 +52,7 @@ def open_device(browser,width,height,initial):
     page=ctx.new_page();page.clock.set_fixed_time(fixed)
     page.on('dialog',lambda d:d.accept())
     if initial:page.add_init_script("if (!localStorage.getItem('duo2027-v1'))localStorage.setItem('duo2027-v1',"+json.dumps(json.dumps(initial))+");")
-    page.goto(URL);expect(page.get_by_text('v0.8',exact=True)).to_be_visible()
+    page.goto(URL);expect(page.get_by_text('v0.9',exact=True)).to_be_visible()
     return ctx,page
 def account(page):
     page.get_by_role('button',name='Compte',exact=True).click()
@@ -101,6 +102,33 @@ with sync_playwright() as pw:
     expect(p2.locator('.sync-notice')).to_have_text('Synchronisé',timeout=15000)
     assert remote['payload']['actual']['2027-01-04A0:0']==14
     sync_now(p1);rep(p1,'Toi',14)
+    # v0.9: privately import synthetic baseline on one device, fetch on the second,
+    # and merge follow-up assessments on the same day but different profiles.
+    def open_tests(page,person):
+        page.get_by_role('navigation',name='Navigation principale').get_by_role('button',name='Bilan',exact=True).click()
+        page.get_by_role('button',name=person,exact=True).click()
+        page.locator('.dash-tabs').get_by_role('button',name='Tests',exact=True).click()
+    open_tests(p1,'Toi')
+    with tempfile.TemporaryDirectory() as tmp:
+        f=Path(tmp)/'baseline.json';f.write_text(json.dumps({'format':'duo2027-initial-tests-v1','profiles':{'A':{'period':'2026-12','values':{'wall':{'value':9}}},'B':{'period':'2026-12','values':{'wall':{'value':6}}}}}))
+        p1.get_by_label('Importer les repères initiaux',exact=True).set_input_files(str(f))
+        expect(p1.get_by_text('Repères initiaux importés.')).to_be_visible()
+    sync_now(p1);sync_now(p2)
+    open_tests(p2,'Ton épouse')
+    expect(p2.locator('.baseline-row').first).to_contain_text('6 rép.')
+    ctx1.set_offline(True);ctx2.set_offline(True)
+    for page,person,value in [(p1,'Toi','12'),(p2,'Ton épouse','8')]:
+        open_tests(page,person)
+        page.get_by_role('button',name='Saisir un test de suivi').click()
+        page.get_by_label('Pompes au mur (rép.)',exact=True).fill(value)
+        page.get_by_role('button',name='Enregistrer le test de suivi').click()
+        expect(page.get_by_text('Test de suivi enregistré.')).to_be_visible()
+    ctx1.set_offline(False);sync_now(p1)
+    ctx2.set_offline(False);sync_now(p2);sync_now(p1)
+    assert remote['payload']['retests']['2027-01-04A']['values']['wall']==12
+    assert remote['payload']['retests']['2027-01-04B']['values']['wall']==8
+    open_tests(p1,'Ton épouse')
+    expect(p1.locator('.baseline-row').first).to_contain_text('+2 rép.')
     # An unauthorized third account cannot activate a workspace.
     ctx3,p3=open_device(browser,375,812,None);login(p3,'c@example.test')
     expect(p3.get_by_text('Compte non rattaché à un duo.',exact=False)).to_be_visible(timeout=15000)
@@ -114,4 +142,4 @@ with sync_playwright() as pw:
     assert p1.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
     assert p2.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
     browser.close()
-print('PASS: SDK réel + API simulée, deux appareils, adhésion volontaire, migration non destructive, offline/reload, fusion, conflit, tiers refusé et déconnexion.')
+print('PASS: SDK réel + API simulée, deux appareils, adhésion volontaire, migration non destructive, offline/reload, fusion, conflit, repères privés, tests de suivi fusionnés, tiers refusé et déconnexion.')

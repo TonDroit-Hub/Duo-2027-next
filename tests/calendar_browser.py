@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         page.on('dialog',lambda d:d.accept())
         page.clock.set_fixed_time(datetime(2027,1,30,12,tzinfo=ZoneInfo('America/Toronto')))
         page.goto(URL)
-        expect(page.get_by_text('v0.8',exact=True)).to_be_visible()
+        expect(page.get_by_text('v0.9',exact=True)).to_be_visible()
         page.get_by_role('button',name='Calendrier',exact=True).click()
         expect(page.get_by_role('heading',name='Janvier 2027',exact=True)).to_be_visible()
         assert page.locator('.calendar-day').count()==31
