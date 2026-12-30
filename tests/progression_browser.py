@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright,expect
+from navigation import open_secondary
 URL=os.environ.get('DUO_URL','http://127.0.0.1:4173/')
 def session(date,p,day,name,n,target,feel='Facile',technique='Propre'):
     return {'date':date,'p':p,'day':day,'feel':'Adapté','done':n,'total':n,'actual':[{'name':name,'sets':[target]*n,'completedSets':[True]*n,'skipped':[],'feedback':{'feel':feel,'technique':technique}}]}
@@ -24,14 +25,14 @@ with sync_playwright() as pw:
         page.on('dialog',lambda d:d.accept())
         page.clock.set_fixed_time(datetime(2027,1,7,12,tzinfo=ZoneInfo('America/Toronto')))
         page.goto(URL)
-        expect(page.get_by_text('v0.9',exact=True)).to_be_visible()
-        page.get_by_role('button',name='Programme',exact=True).click()
+        expect(page.get_by_text('v1.0',exact=True)).to_be_visible()
+        open_secondary(page,'Programme')
         with tempfile.TemporaryDirectory() as tmp:
             f=Path(tmp)/'legacy.json';f.write_text(json.dumps(fixture))
             page.get_by_label('Restaurer une sauvegarde JSON').set_input_files(str(f))
             expect(page.get_by_role('status')).to_contain_text('Sauvegarde restaurée')
         assert page.evaluate("JSON.parse(localStorage.getItem('duo2027-v1'))")==fixture
-        page.get_by_role('button',name='Progression',exact=True).click()
+        open_secondary(page,'Progression')
         pump=page.get_by_role('region',name='Pompes murales',exact=True)
         expect(pump).to_contain_text('Progression possible')
         expect(pump).to_contain_text('3 × 13 répétitions')
@@ -55,6 +56,7 @@ with sync_playwright() as pw:
         assert data['completed']==fixture['completed'] and len(data['progressionChanges'])==1
         page.clock.set_fixed_time(datetime(2027,1,11,12,tzinfo=ZoneInfo('America/Toronto')))
         page.reload()
+        page.get_by_role('navigation').get_by_role('button',name='Séance',exact=True).click()
         page.get_by_label('Jour',exact=True).select_option('1')
         page.get_by_role('button',name='Ensemble',exact=True).click()
         guide=page.get_by_role('region',name='Séance guidée ensemble')
@@ -73,11 +75,11 @@ with sync_playwright() as pw:
         assert data['prescriptions']['2027-01-11B'][0][2]==8
         assert data['completed']['2027-01-11A']['actual'][0]['prescribed']=={'sets':3,'target':13}
         assert data['completed']['2027-01-04A']==fixture['completed']['2027-01-04A']
-        page.get_by_role('button',name='Historique',exact=True).click()
+        open_secondary(page,'Historique')
         expect(page.get_by_text('Objectif enregistré : 3 × 13 répétitions',exact=True)).to_be_visible()
-        page.get_by_role('button',name='Progression',exact=True).click()
+        open_secondary(page,'Progression')
         expect(pump).to_contain_text('Il manque') # Nouvelle séance partielle : pas de nouvelle hausse.
-        page.get_by_role('button',name='Programme',exact=True).click()
+        open_secondary(page,'Programme')
         page.wait_for_function('navigator.serviceWorker.controller!==null')
         expect(page.get_by_text('Hors ligne : prêt après mise en cache')).to_be_visible()
         with tempfile.TemporaryDirectory() as tmp:
@@ -87,7 +89,7 @@ with sync_playwright() as pw:
             page.get_by_label('Restaurer une sauvegarde JSON').set_input_files(str(f))
             expect(page.get_by_role('status')).to_contain_text('Sauvegarde restaurée')
         ctx.set_offline(True);page.reload()
-        page.get_by_role('button',name='Progression',exact=True).click()
+        open_secondary(page,'Progression')
         expect(pump).to_contain_text('13 répétitions')
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         assert not errors,errors

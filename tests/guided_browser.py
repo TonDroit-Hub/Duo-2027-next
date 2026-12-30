@@ -2,6 +2,7 @@
 import os,re,tempfile,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
+from navigation import open_secondary
 URL=os.environ.get('DUO_URL','http://127.0.0.1:4173/')
 with sync_playwright() as pw:
     kwargs={"headless":True}
@@ -14,6 +15,7 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('dialog',lambda dialog:dialog.accept())
         page.goto(URL)
+        page.get_by_role('navigation').get_by_role('button',name='Séance',exact=True).click()
         page.get_by_label('Jour',exact=True).select_option('1')
         page.get_by_role('button',name='Ensemble',exact=True).click()
         guide=page.get_by_role('region',name='Séance guidée ensemble')
@@ -83,9 +85,9 @@ with sync_playwright() as pw:
         assert a['done']==1 and b['done']==0 and a['feel']=='Difficile'
         assert a['actual'][1]['feedback']['feel']=='Inconfort' and a['actual'][1]['skipped']==[0,1]
         assert b['actual'][0]['feedback']=={'feel':'Difficile','technique':'À améliorer'} and b['actual'][0]['skipped']==[0]
-        page.get_by_role('button',name='Historique',exact=True).click()
+        open_secondary(page,'Historique')
         expect(page.get_by_text('Difficile · À améliorer')).to_be_visible()
-        page.get_by_role('button',name='Programme',exact=True).click()
+        open_secondary(page,'Programme')
         page.wait_for_function("navigator.serviceWorker.controller!==null")
         expect(page.get_by_text("Hors ligne : prêt après mise en cache")).to_be_visible()
         with tempfile.TemporaryDirectory() as tmp:
@@ -96,6 +98,7 @@ with sync_playwright() as pw:
         context.set_offline(True)
         page.close();page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(URL)
+        page.get_by_role('navigation').get_by_role('button',name='Séance',exact=True).click()
         page.get_by_label('Jour',exact=True).select_option('1')
         page.get_by_role('button',name='Ensemble',exact=True).click()
         guide=page.get_by_role('region',name='Séance guidée ensemble')

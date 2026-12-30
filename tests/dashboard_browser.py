@@ -4,6 +4,7 @@ from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright,expect
+from navigation import open_secondary
 URL=os.environ.get('DUO_URL','http://127.0.0.1:4173/')
 def session(date,p,day,sets,done,total):
     return {'date':date,'p':p,'day':day,'feel':'Adapté','done':done,'total':total,'actual':[{'name':'Pompes murales','sets':sets,'completedSets':[True]*len(sets),'skipped':[]}]}
@@ -23,7 +24,7 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
         page.clock.set_fixed_time(datetime(2027,1,10,12,tzinfo=ZoneInfo('America/Toronto')))
         page.add_init_script("if (!localStorage.getItem('duo2027-v1')) localStorage.setItem('duo2027-v1',"+json.dumps(json.dumps(fixture))+");")
-        page.goto(URL);expect(page.get_by_text('v0.9',exact=True)).to_be_visible()
+        page.goto(URL);expect(page.get_by_text('v1.0',exact=True)).to_be_visible()
         nav=page.get_by_role('navigation',name='Navigation principale');nav.get_by_role('button',name='Bilan',exact=True).click()
         expect(page.get_by_role('heading',name='Tableau de bord')).to_be_visible()
         expect(page.locator('.overview-stats')).to_contain_text('1 complets · 1 partiels')
@@ -66,7 +67,7 @@ with sync_playwright() as pw:
             expect(page.locator('.baseline-row').first).to_contain_text('5 rép.')
             expect(page.get_by_text('Aucun test de suivi enregistré.')).to_be_visible()
             assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
-            nav.get_by_role('button',name='Programme',exact=True).click()
+            open_secondary(page,'Programme')
             with page.expect_download() as dl:page.get_by_role('button',name='Exporter mes données').click()
             out=Path(tmp)/'saved.json';dl.value.save_as(out)
             assert json.loads(out.read_text())==stored

@@ -8,6 +8,7 @@ from datetime import datetime,timezone
 from zoneinfo import ZoneInfo
 from urllib.parse import urlparse,parse_qs
 from playwright.sync_api import sync_playwright,expect
+from navigation import open_secondary
 URL=os.environ.get('DUO_URL','http://127.0.0.1:4174/')
 A='a0000000-0000-4000-8000-000000000001';B='b0000000-0000-4000-8000-000000000002';C='c0000000-0000-4000-8000-000000000003';D='d0000000-0000-4000-8000-000000000004'
 emails={'a@example.test':A,'b@example.test':B,'c@example.test':C}
@@ -52,10 +53,10 @@ def open_device(browser,width,height,initial):
     page=ctx.new_page();page.clock.set_fixed_time(fixed)
     page.on('dialog',lambda d:d.accept())
     if initial:page.add_init_script("if (!localStorage.getItem('duo2027-v1'))localStorage.setItem('duo2027-v1',"+json.dumps(json.dumps(initial))+");")
-    page.goto(URL);expect(page.get_by_text('v0.9',exact=True)).to_be_visible()
+    page.goto(URL);expect(page.get_by_text('v1.0',exact=True)).to_be_visible()
     return ctx,page
 def account(page):
-    page.get_by_role('button',name='Compte',exact=True).click()
+    open_secondary(page,'Compte')
 def login(page,email):
     account(page);page.get_by_label('Adresse e-mail').fill(email);page.get_by_label('Mot de passe').fill('test-password-123');page.get_by_role('button',name='Se connecter',exact=True).click()
 def sync_now(page):
@@ -83,6 +84,10 @@ with sync_playwright() as pw:
     assert p1.evaluate("JSON.parse(localStorage.getItem('duo2027-v1'))")==legacy
     login(p2,'b@example.test');p2.get_by_role('button',name='Récupérer uniquement le duo').click()
     expect(p2.locator('.sync-notice')).to_have_text('Synchronisé',timeout=15000)
+    p2.get_by_role('navigation').get_by_role('button',name='Accueil',exact=True).click()
+    expect(p2.locator('.hero-top')).to_contain_text('Madame')
+    p2.get_by_role('button',name='Commencer ma séance').click()
+    expect(p2.get_by_role('button',name='Ton épouse',exact=True)).to_have_attribute('aria-pressed','true')
     rep(p2,'Toi',11)
     # Offline independent changes; merge by profile, preserving frozen targets.
     ctx1.set_offline(True);ctx2.set_offline(True)
