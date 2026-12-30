@@ -19,3 +19,27 @@ button{min-height:44px;touch-action:manipulation}button:focus-visible,input:focu
 .progression-card{border:1px solid #48594e}.progression-card.review{border-color:#bf8f79}.progression-card.increase{border-color:#8fa689}.progression-card.reduce{border-color:#d5b17e}
 .progression-card h3{margin:12px 0 8px;font-size:20px}.decision{font-size:12px;font-weight:700;padding:5px 8px;border-radius:7px;background:#334238;color:#c5d2c2}.decision.increase{background:#d1e2b6;color:#203725}.decision.reduce,.decision.scheduled{background:#dfc6a1;color:#352b1f}.decision.review{background:#f1c6aa;color:#4b2d20}
 .target-summary{font-size:17px;font-weight:650;margin-top:4px}.next-target{background:#1a281e;border:1px solid #536a53;border-radius:10px;padding:11px;margin:10px 0}.next-target strong,.next-target small{display:block}.next-target strong{margin-top:5px;font-size:18px;color:#dbe8ca}.progression-evidence{margin-top:12px;color:#c7d2c5}.progression-evidence summary{cursor:pointer;min-height:36px;padding:5px 0}.evidence-row{display:grid;gap:4px;border-top:1px solid #56665c;padding:8px 0}
+
+/* Annual calendar */
+nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:620px){nav{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.calendar-section{padding:12px}
+.calendar-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.calendar-heading h3{font-size:20px;margin:0;text-align:center}
+.calendar-heading button,.date-controls button:first-child,.date-controls button:last-child{min-width:44px;padding:8px;font-size:22px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:16px 0 10px}
+.calendar-weekday{text-align:center;font-size:11px}
+.calendar-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 0;min-width:0;min-height:45px;border-radius:8px;font-size:15px;line-height:1.1;background:#293b30}
+.calendar-day.cardio,.calendar-day.rest{background:#1d2c25;color:#b6c2b8}
+.calendar-day.deload{border-style:dashed}
+.calendar-day.chosen{background:#d9b68c;border-color:#eed5b4;color:#19221e;font-weight:700}
+.calendar-day[aria-current=date]:not(.chosen){box-shadow:inset 0 0 0 1px #d9b68c}
+.calendar-dots{display:flex;gap:3px;justify-content:center}
+.dot{display:inline-block;vertical-align:middle;width:8px;height:8px;border:1px solid #89978a;border-radius:50%;background:transparent;flex-shrink:0}
+.dot.complete{background:#93d19f;border-color:#487757}
+.dot.partial{background:#e1b16e;border-color:#9d713b}
+.dot.draft{background:#9ebbdc;border-color:#516e90}
+.chosen .dot.none{border-color:#5d6359}
+.calendar-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px;color:#d4dfd1;margin:10px 0}
+.date-controls{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;margin:8px 0 12px}
+input[type=date]{min-width:0;max-width:100%;appearance:auto}
