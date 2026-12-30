@@ -1,19 +1,20 @@
-# Validation technique — DUO 0.8
+# Validation technique — DUO 0.9
 
 ## Périmètre
 
-Paquets v0.4 à v0.7 intégrés et mise à jour v0.8. Next.js statique (Vercel Other), Supabase JS 2.121.0, projet Supabase à créer par l'utilisateur. Aucun changement de programme sportif, de logo, de manifeste ou de vercel.json. Protection supplémentaire dans next.config.ts contre les clés secrètes.
+Sources v0.4 à v0.8 intégrées puis mise à jour v0.9. Le programme sportif, la logique de progression, les comptes, le SQL et la configuration Supabase/Vercel existante ne changent pas. Les repères initiaux personnels sont fournis par un fichier JSON séparé, importable depuis Bilan → Tests. Aucun repère personnel n'est livré dans le dépôt ou le bundle.
 
 ## Vérifications réalisées
 
-- Compilation production Next.js 16.5.3, TypeScript et export statique : réussis avec variables absentes (mode local) et variables publiques synthétiques (mode connecté simulé). Le build refuse une clé sb_secret_ synthétique.
-- Tests unitaires : 30/30 (23 précédents + 7 tests de fusion, de conservation du calendrier et des anciennes données, conflit atomique, suppression, progression, révisions et cache).
-- PostgreSQL WASM/PGlite : SQL d'installation et de rattachement exécuté avec une simulation auth.uid() ; 2 comptes autorisés, interdiction de lecture/écriture visiteur anonyme et compte tiers, rattachement non modifiable par le client, écriture atomique compare-and-swap par RPC, refus de révision obsolète, données mal formées refusées, révocation d'adhésion vérifiée. Ce test ne constitue pas une vérification de votre projet hébergé.
-- Chromium : 8/8 scénarios de non-régression (calendrier, progression, liste complète, mode guidé aux deux tailles 375×812 et 390×844).
-- Migration locale réelle de la PWA v0.7 vers v0.8 sur la même origine en test : nouveau cache, données v0.7 identiques octet par octet, brouillon et calendrier conservés, aucune liaison cloud implicite.
-- Deux contextes mobiles Chromium 375×812 et 390×844, SDK Supabase réel et API HTTP Supabase simulée : authentification, partage volontaire, aucune transmission avant confirmation, conservation exacte de la copie v0.7, données du duo sur l'autre appareil, travail hors ligne et réouverture, fusion de profils distincts, conflit sur même profil/date signalé, résolution choisie, compte tiers non rattaché refusé, déconnexion et retour à la copie originale. Aucun débordement horizontal constaté. Tests exécutés avec des identités/données synthétiques.
-- Les PNG de test dans les builds locaux sont des substituts temporaires. Aucun fichier de votre dossier public n'est remplacé.
+- Compilation Next.js 16.5.3, TypeScript, export statique : réussis en mode local sans variables, et avec variables publiques synthétiques pour tests du mode connecté.
+- Tests unitaires : 37/37 (30 précédents + 7 tests des calculs, fenêtres temporelles, profils, assiduité sans jours futurs/repos, inconfort sans dédoublonnage, mesures vides/virgules/doublons, séries validées/variantes, repères privés/tests/fusion).
+- Chromium aux deux formats 375 × 812 et 390 × 844 : 10/10 scénarios (tableau de bord, calendrier, progression, liste complète et mode guidé aux deux tailles). Calculs et graphiques, profil, périodes, import des repères avec données synthétiques, tests de suivi, ajout préservant les observations du jour, export JSON et reprise hors ligne. Contrôle visuel du tableau de bord et des courbes sur écran mobile; aucun débordement horizontal.
+- SDK Supabase réel avec API HTTP simulée et deux contextes mobiles : scénario v0.8 de migration volontaire, fusion, conflit, accès tiers refusé et déconnexion, prolongé par l'import de repères sur un appareil et leur récupération sur l'autre, tests de suivi hors ligne sur deux profils à la même date puis fusion sans perte.
+- Mise à jour v0.8 → v0.9 de la PWA sur la même origine locale : données v0.8 et enveloppe du duo (révision et modifications en attente) identiques octet par octet, nouveau cache et tableau de bord accessible hors ligne.
+- Les PNG de test utilisés dans les builds locaux sont des substituts temporaires; aucun PNG ni manifeste livré dans ce paquet. Les données synthétiques ne sont pas injectées dans les données de production.
 
-## Limites et validation à réaliser
+## Limites
 
-Pas de connexion à un projet Supabase réel ni déploiement Vercel effectué par l'assistant. Le client utilise le SDK officiel et le SQL a été testé sur PostgreSQL, mais l'authentification/RLS doivent être vérifiées sur le projet créé, avec les vrais comptes et les deux Safari iOS. Tests simulés, pas de garantie de fonctionnement sur chaque configuration Supabase. La v0.8 utilise une ligne JSONB versionnée par duo et une table relationnelle d'adhésions; aucune normalisation par exercice à ce stade. Synchronisation foreground/polling, pas de Realtime ni d'envois arrière-plan. Les deux comptes accèdent à toutes les données du couple; copie locale non chiffrée par DUO. Gestion des mots de passe via Dashboard.
+Déploiement réel Vercel et contrôle Safari sur les deux iPhone à réaliser par l'utilisateur. Pas de connexion au projet Supabase réel par l'assistant; scénario réseau validé avec API simulée. La synchronisation reprend les garanties et limites de v0.8 (partage des données des deux profils, copie locale non chiffrée par DUO, pas de synchronisation iOS en arrière-plan). Les nouveaux champs JSON sont rétrocompatibles avec la forme versionnée, mais mettre à jour les deux appareils avant d'importer pour bénéficier de la fusion granulaire des tests.
+
+Les graphes sont descriptifs. L'assiduité est un décompte des bilans et ne constitue pas un score de santé. Une variation de meilleure série ne correspond pas nécessairement à un changement de force; le test initial de décembre 2026 n'était pas un protocole maximal standardisé. Aucun conseil de perte pondérale ni ajustement automatique ne repose sur les repères du tableau de bord.
