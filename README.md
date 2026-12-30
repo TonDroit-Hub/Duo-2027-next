@@ -1,14 +1,14 @@
-# DUO 2027 — v0.7.0
+# DUO 2027 — v0.8.0
 
-Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisable hors ligne. La v0.7 ajoute le **calendrier annuel** au moteur de progression individualisée et au mode couple.
+Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisable hors ligne. La v0.8 ajoute **Supabase, deux comptes, un espace de couple privé et la synchronisation hors ligne**. Le calendrier, le mode guidé et la progression demeurent disponibles.
 
-## Mise à jour depuis v0.6
+## Mise à jour depuis v0.7
 
 1. Sur les deux iPhone, exporter les données depuis **Programme → Exporter mes données**. Conserver les JSON dans Fichiers, séparément; ne jamais les verser au dépôt.
-2. Décompresser l'archive de mise à jour; copier **son contenu** à la racine du dépôt existant `duo-2027-next`, en remplaçant les fichiers de même nom et en ajoutant les nouveaux. Conserver tous les autres fichiers (en particulier `public/icons/*.png`, le manifeste, `next.config.ts`, `vercel.json`).
-3. Valider le tout dans **un seul commit**. Aucun nouveau dépôt, projet Vercel, compte ou variable d'environnement.
+2. Décompresser l'archive de mise à jour; copier **son contenu** à la racine du dépôt existant `duo-2027-next`, en remplaçant les fichiers de même nom et en ajoutant les nouveaux. Conserver tous les autres fichiers (en particulier `public/icons/*.png`, le manifeste, `vercel.json`).
+3. Valider le tout dans **un seul commit**. Aucun nouveau dépôt ou projet Vercel. Pour l'activation cloud, créer le projet Supabase et les deux comptes selon supabase/README.md.
 4. Attendre le déploiement de production Vercel. Garder la même URL et le même écran d'accueil.
-5. Ouvrir DUO en ligne. Si l'application affiche « Une mise à jour est prête », toucher Recharger. Au besoin fermer puis rouvrir l'application en ligne; vérifier le numéro v0.7 avant de commencer les tests.
+5. Ouvrir DUO en ligne. Si l'application affiche « Une mise à jour est prête », toucher Recharger. Au besoin fermer puis rouvrir l'application en ligne; vérifier le numéro v0.8 avant de commencer les tests.
 6. Vérifier les anciennes entrées dans Historique et Mesures. La clé locale `duo2027-v1` demeure inchangée; l'import n'est nécessaire qu'en cas de perte ou de changement d'origine. Il remplace le contenu du stockage, ne fusionne pas les sauvegardes.
 
 ### Configuration Vercel conservée
@@ -21,11 +21,17 @@ Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisa
 | Build | `npm run build` |
 | Output | `out` |
 | Node | 22.x ou 24.x |
-| Variables d'environnement | Aucune |
+| Variables d'environnement | NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (optionnelles en mode local) |
 
 Next.js compile en export statique. Le service worker est généré dans `out/sw.js` à chaque compilation, avec cache identifié par le contenu.
 
-## Nouveauté : calendrier 2027
+## Nouveauté v0.8 : espace Supabase
+
+Suivre **supabase/README.md** et les scripts 01-schema.sql puis 02-link-couple.sql. Deux comptes distincts accèdent aux données des deux profils du même couple. Le serveur applique RLS et une comparaison de révision atomique. Une copie locale reste disponible hors ligne. L'ancienne clé v0.7 est indépendante et n'est jamais remplacée par la synchronisation. L'activation de l'espace cloud demande de choisir entre fusionner les données de cet appareil ou récupérer uniquement les données du duo.
+
+Le format JSON historique reste intact, en base JSONB versionnée, pour éviter une migration destructive. Le partage des deux profils est volontaire; un administrateur Supabase garde accès à la base. Ne jamais saisir de clé secrète dans une variable NEXT_PUBLIC. La restauration-remplacement est bloquée en mode connecté.
+
+## Calendrier 2027 (v0.7 et suivantes)
 
 - Les 365 dates du 1er janvier au 31 décembre donnent accès aux séances des deux profils, à leur statut et à la phase du programme. En dehors de 2027, la semaine de référence reste disponible.
 - Les 1er–3 janvier servent de démarrage. À partir du lundi 4 janvier : cycles continus de quatre semaines, trois normales et une allégée (une série de moins par exercice de renforcement, minimum une; samedi cardio doux). Les cycles traversent les frontières des mois.
@@ -63,7 +69,7 @@ Le moteur ne modifie que le nombre de répétitions (+/−1) ou le temps d'un ga
 - Le même ancien bilan ne permet pas d'enchaîner les hausses. Après une modification, il faut de nouvelles observations à cette prescription.
 - Les bilans v0.5 avec ressentis, technique et résultats de séries sont exploitables lorsque l'objectif d'origine est connu. Les sauvegardes plus anciennes restent lisibles mais moins informatives.
 - En cas d'inconfort, la proposition de hausse est bloquée et une hausse déjà confirmée est suspendue dans les nouvelles séances tant que l'inconfort reste le dernier signal explicite. Les séances commencées ne sont pas modifiées. Ne pas forcer un mouvement douloureux. Si la gêne persiste ou augmente, faire évaluer le problème.
-- L'onglet fonctionne hors ligne. Aucun échange de données ni synchronisation entre les appareils.
+- L'onglet fonctionne hors ligne. En mode connecté, les données de progression se synchronisent avec le duo.
 
 ### Tests complémentaires
 
@@ -89,8 +95,8 @@ Choisir **Séance → jour → Ensemble**. Le mode guidé s'affiche. « Liste co
 
 ### Checklist iPhone
 
-- v0.7 visible après actualisation.
-- Historiques et mensurations de v0.6 encore présents.
+- v0.8 visible après actualisation.
+- Historiques et mensurations de v0.7 encore présents.
 - Lundi, Ensemble : 12 pompes murales pour A, 8 pour B. Validation A seule ne valide pas B.
 - Passer une série, annuler, passer à la suivante.
 - Sur un mouvement supplémentaire, l'autre profil affiche Récupération.
