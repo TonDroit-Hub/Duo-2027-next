@@ -14,23 +14,26 @@ import GuidedWorkout from './GuidedWorkout';
 import Progression from './Progression';
 import Calendar from './Calendar';
 import Account from './Account';
+import Dashboard from './Dashboard';
+import {validRetest,type InitialTest,type Retest} from '../lib/assessments';
 import {useDuoStore} from '../lib/use-duo-store';
 import {freezeWorkout,acceptRecommendation,cancelScheduled,todayKey,validDay,weekday,plusDays} from '../lib/progression';
 import {changeSet,stopExercise,saveFeedback,sessionFeel,snapshot,progress,type SetStatus} from '../lib/couple';
-const tabs: [Page,string][]=[['today','Séance'],['calendar','Calendrier'],['history','Historique'],['measure','Mesures'],['progression','Progression'],['library','Exercices'],['info','Programme'],['account','Compte']];
+const tabs: [Page,string][]=[['today','Séance'],['calendar','Calendrier'],['dashboard','Bilan'],['history','Historique'],['measure','Mesures'],['progression','Progression'],['library','Exercices'],['info','Programme'],['account','Compte']];
 
 export default function DuoApp(){
  const store=useDuoStore();
  const {data,loadError,rawBackup,member}=store;
  const [message,setMessage]=useState(''),[page,setPage]=useState<Page>('today'),[detail,setDetail]=useState<string|null>(null);
  const [profile,setProfile]=useState<Profile>('A'),[day,setDay]=useState<Day>(0),[date,setDate]=useState('');
+ const [measureProfile,setMeasureProfile]=useState<Person>('A');
  const [guided,setGuided]=useState(true);
  const [deadline,setDeadline]=useState<number|null>(null),[remaining,setRemaining]=useState(0);
  const [offline,setOffline]=useState('initialisation…'),[update,setUpdate]=useState(false);
  useEffect(()=>{
    const current=new Date(),d=current.getDay() as Day;setDay(d);setDate(weekDate(d,current));
  },[]);
- useEffect(()=>{if(member)setProfile(member.profile);},[member?.userId,member?.profile]);
+ useEffect(()=>{if(member){setProfile(member.profile);setMeasureProfile(member.profile);}},[member?.userId,member?.profile]);
  useEffect(()=>{
    if(process.env.NODE_ENV!=='production'){setOffline('non activé en développement');return;}
    if(!('serviceWorker' in navigator)){setOffline('non disponible dans ce navigateur');return;}
@@ -85,6 +88,16 @@ export default function DuoApp(){
    if(commit(d=>{const next=cancelScheduled(d,p,name,from,todayKey());cancelled=!!next;return next??d;}))setMessage(cancelled?'Modification planifiée annulée.':'La modification ne peut plus être annulée.');
  }
  function addMeasure(m:Measurement){const ok=commit(d=>({...d,measures:[...d.measures,m]}));if(ok)setMessage('Mensurations enregistrées.');return ok;}
+ function saveInitial(tests:Record<Person,InitialTest>){
+   if(data?.initialTests&&Object.keys(data.initialTests).length&&!window.confirm('Remplacer les repères initiaux déjà importés ? Les séances et tests de suivi restent inchangés.'))return false;
+   const ok=commit(d=>({...d,initialTests:{...d.initialTests,...tests}}));if(ok)setMessage('Repères initiaux importés.');return ok;
+ }
+ function saveRetest(r:Retest){
+   if(!validRetest(r)||r.date>todayKey())return false;
+   const key=r.date+r.p;
+   if(data?.retests?.[key]&&!window.confirm('Ajouter ou mettre à jour les observations de ce profil à cette date ? Les autres valeurs sont conservées.'))return false;
+   const ok=commit(d=>({...d,retests:{...d.retests,[key]:{...d.retests?.[key],...r,values:{...d.retests?.[key]?.values,...r.values}}}}));if(ok)setMessage('Test de suivi enregistré.');return ok;
+ }
  function exportData(){if(data)downloadBackup(JSON.stringify(data,null,2));}
  async function importData(file:File){
    try{const d=decodeBackup(await file.text());if(!window.confirm('Remplacer les données locales par cette sauvegarde ?'))return;
@@ -98,12 +111,12 @@ export default function DuoApp(){
  const tick=useCallback(()=>{if(deadline!==null){const n=Math.max(0,Math.ceil((deadline-Date.now())/1000));setRemaining(n);if(!n)setDeadline(null);}},[deadline]);
  // Timer remains active across the five views; wall-clock time is used after backgrounding.
  useEffect(()=>{if(deadline===null)return;tick();const id=window.setInterval(tick,250);document.addEventListener('visibilitychange',tick);return()=>{window.clearInterval(id);document.removeEventListener('visibilitychange',tick);};},[deadline,tick]);
- return <><header><div className="topline"><div className="tag">DUO / 2027</div><small>v0.8</small></div><h1>Un jour à la fois.</h1></header>
+ return <><header><div className="topline"><div className="tag">DUO / 2027</div><small>v0.9</small></div><h1>Un jour à la fois.</h1></header>
  {member&&<div className="sync-banner"><small>{store.notice}</small><button className="small-button" onClick={()=>go('account')}>État du duo</button></div>}
  {update&&<aside className="status">Une mise à jour est prête. <button onClick={()=>window.location.reload()}>Recharger</button></aside>}
  {loadError?<main><section className="error"><h2>Sauvegarde inaccessible</h2><p>Vos données n’ont pas été écrasées. Exportez la copie brute si elle est accessible, ou restaurez votre sauvegarde JSON valide.</p>{rawBackup!==null&&<button onClick={()=>downloadBackup(rawBackup,'duo-sauvegarde-brute.json')}>Exporter la copie brute</button>}<button onClick={store.recoverLocal}>Revenir au mode local</button><label>Restaurer une sauvegarde JSON<input type="file" accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];if(f)void importData(f);e.target.value='';}}/></label></section>{message&&<p role="status">{message}</p>}</main>:!data?<main><section>Chargement de vos données locales…</section></main>:<>
  <nav aria-label="Navigation principale">{tabs.map(([v,l])=><button key={v} aria-current={page===v?'page':undefined} className={page===v?'active':''} onClick={()=>go(v)}>{l}</button>)}</nav>
  {message&&<p role="status" className={'status '+(/invalid|Impossible|Entrer/.test(message)?'error':'success')}>{message}</p>}
- <main>{detail?<ExerciseDetails name={detail} onBack={()=>{setDetail(null);}}/>:page==='today'?<><Workout {...{day,date,profile,data}} feels={{A:sessionFeel(data,date,'A'),B:sessionFeel(data,date,'B')}} onDay={selectDay} onDate={selectDate} onProfile={setProfile} onCheck={toggle} onActual={record} onFeel={feel} onFinish={finish} onDetail={openDetail} guided={guided} onGuided={setGuided} onStatus={status} onFeedback={feedback} onStop={stop} guide={<GuidedWorkout key={date} {...{day,date,data,actions,rest}}/>}/>{!(profile==='both'&&guided)&&rest}<p className="muted">Si douleur articulaire nette, arrêter l’exercice. Ne pas s’entraîner à travers une douleur qui augmente.</p></>:page==='calendar'?<Calendar data={data} date={date} onOpen={openDate} onMeasure={()=>go('measure')}/>:page==='history'?<History data={data}/>:page==='measure'?<Measurements data={data} onAdd={addMeasure}/>:page==='progression'?<Progression data={data} onAccept={accept} onCancel={cancel}/>:page==='account'?<Account store={store}/>:page==='library'?<><h2>Bibliothèque des exercices</h2><p>Choisissez un mouvement pour voir les consignes et variantes.</p><section className="lib-list">{Object.keys(library).map(n=><button key={n} onClick={()=>openDetail(n)}>{n}</button>)}</section></>:<ProgramInfo onExport={exportData} onImport={importData} offline={offline} connected={!!member}/>}</main></>}
+ <main>{detail?<ExerciseDetails name={detail} onBack={()=>{setDetail(null);}}/>:page==='today'?<><Workout {...{day,date,profile,data}} feels={{A:sessionFeel(data,date,'A'),B:sessionFeel(data,date,'B')}} onDay={selectDay} onDate={selectDate} onProfile={setProfile} onCheck={toggle} onActual={record} onFeel={feel} onFinish={finish} onDetail={openDetail} guided={guided} onGuided={setGuided} onStatus={status} onFeedback={feedback} onStop={stop} guide={<GuidedWorkout key={date} {...{day,date,data,actions,rest}}/>}/>{!(profile==='both'&&guided)&&rest}<p className="muted">Si douleur articulaire nette, arrêter l’exercice. Ne pas s’entraîner à travers une douleur qui augmente.</p></>:page==='calendar'?<Calendar data={data} date={date} onOpen={openDate} onMeasure={()=>go('measure')}/>:page==='dashboard'?<Dashboard data={data} defaultPerson={profile==='both'?(member?.profile??'A'):profile} onMeasure={p=>{setMeasureProfile(p);go('measure');}} onProgression={()=>go('progression')} onInitial={saveInitial} onRetest={saveRetest}/>:page==='history'?<History data={data}/>:page==='measure'?<Measurements data={data} onAdd={addMeasure} initialPerson={measureProfile}/>:page==='progression'?<Progression data={data} onAccept={accept} onCancel={cancel}/>:page==='account'?<Account store={store}/>:page==='library'?<><h2>Bibliothèque des exercices</h2><p>Choisissez un mouvement pour voir les consignes et variantes.</p><section className="lib-list">{Object.keys(library).map(n=><button key={n} onClick={()=>openDetail(n)}>{n}</button>)}</section></>:<ProgramInfo onExport={exportData} onImport={importData} offline={offline} connected={!!member}/>}</main></>}
  <footer>{member?'Espace DUO privé · copie locale et synchronisation Supabase.':'Mode local · aucune donnée transmise à Supabase.'}</footer></>;
 }
