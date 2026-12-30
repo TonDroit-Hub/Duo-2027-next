@@ -1,14 +1,14 @@
-# DUO 2027 — v0.8.0
+# DUO 2027 — v0.9.0
 
-Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisable hors ligne. La v0.8 ajoute **Supabase, deux comptes, un espace de couple privé et la synchronisation hors ligne**. Le calendrier, le mode guidé et la progression demeurent disponibles.
+Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisable hors ligne. La v0.9 ajoute **un tableau de bord de suivi individuel**, avec courbes de mensurations, séries validées, assiduité, bilans et repères de départ privés. Supabase, calendrier et mode guidé demeurent disponibles.
 
-## Mise à jour depuis v0.7
+## Mise à jour depuis v0.8
 
 1. Sur les deux iPhone, exporter les données depuis **Programme → Exporter mes données**. Conserver les JSON dans Fichiers, séparément; ne jamais les verser au dépôt.
 2. Décompresser l'archive de mise à jour; copier **son contenu** à la racine du dépôt existant `duo-2027-next`, en remplaçant les fichiers de même nom et en ajoutant les nouveaux. Conserver tous les autres fichiers (en particulier `public/icons/*.png`, le manifeste, `vercel.json`).
-3. Valider le tout dans **un seul commit**. Aucun nouveau dépôt ou projet Vercel. Pour l'activation cloud, créer le projet Supabase et les deux comptes selon supabase/README.md.
+3. Valider le tout dans **un seul commit**. Aucun nouveau dépôt ni projet Vercel, changement de variables, ou script SQL à exécuter si la v0.8 connectée fonctionne déjà.
 4. Attendre le déploiement de production Vercel. Garder la même URL et le même écran d'accueil.
-5. Ouvrir DUO en ligne. Si l'application affiche « Une mise à jour est prête », toucher Recharger. Au besoin fermer puis rouvrir l'application en ligne; vérifier le numéro v0.8 avant de commencer les tests.
+5. Ouvrir DUO en ligne. Si l'application affiche « Une mise à jour est prête », toucher Recharger. Au besoin fermer puis rouvrir l'application en ligne; vérifier le numéro v0.9 avant de commencer les tests.
 6. Vérifier les anciennes entrées dans Historique et Mesures. La clé locale `duo2027-v1` demeure inchangée; l'import n'est nécessaire qu'en cas de perte ou de changement d'origine. Il remplace le contenu du stockage, ne fusionne pas les sauvegardes.
 
 ### Configuration Vercel conservée
@@ -25,7 +25,28 @@ Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisa
 
 Next.js compile en export statique. Le service worker est généré dans `out/sw.js` à chaque compilation, avec cache identifié par le contenu.
 
-## Nouveauté v0.8 : espace Supabase
+## Nouveauté v0.9 : tableau de bord
+
+Dans le nouvel onglet **Bilan**, choisir le profil puis une rubrique :
+
+- **Synthèse** : bilans complets/partiels, séries validées, brouillons, jours avec signal explicite d'inconfort, assiduité et dernières mesures. Les bilans semaine/mois couvrent la semaine civile (lundi) et le mois civil en cours. L'assiduité est le nombre de jours planifiés de renforcement/cardio avec un bilan enregistré (même partiel), sur les jours prévus du programme 2027 jusqu'à aujourd'hui. Récupérations exclues du dénominateur, futur exclu; pas de score comparant les conjoints.
+- **Mesures** : courbes de poids et de tour de taille, dates réelles, dernière valeur valide de chaque mesure pour une date donnée (une mesure vide n'efface pas l'autre). Pas de calcul d'écart avec moins de deux dates. Aucune estimation de composition corporelle.
+- **Exercices** : meilleure série chiffrée explicitement validée par date et variante exacte, dans les bilans enregistrés. Les séries passées, non validées, sans valeur ou dont le statut est inconnu ne sont pas comptées. Les variantes ambigües ne sont pas combinées. La courbe ne mesure pas la force maximale.
+- **Tests** : importer le fichier JSON privé de repères initiaux (fourni séparément de l'archive, **ne jamais le mettre dans Git**). Vérifier les deux profils. L'import en mode connecté partage les repères avec le duo. Les tests de suivi sont facultatifs, uniquement à conditions comparables et sans douleur, jamais un objectif de performance maximale. Les anciennes observations aux genoux sont archivées sans demander de nouveau test. Les tests ne changent ni les objectifs de progression automatique, ni les bilans quotidiens.
+
+Filtres: 7, 30 ou 90 derniers jours ou année 2027 (jusqu'à la date du jour). Les mesures vides, inconnues, futures ou hors plage du formulaire ne deviennent jamais des zéros. Les dernières mensurations de la synthèse sont les dernières disponibles à ce jour, indépendamment du filtre. Un changement de poids isolé n'établit pas une modification de la masse grasse. Aucun objectif de perte de poids chiffré n'est imposé.
+
+Le format JSON v0.8 est compatible; deux champs optionnels nouveaux, initialTests et retests, sont stockés et fusionnés par profil (et date pour les suivis) dans le JSONB existant. Les données des tests initiaux ne figurent pas dans le code, le bundle JavaScript ni le ZIP de mise à jour. Importer une seule fois depuis l'un des appareils connectés après que les deux ont reçu v0.9. Exporter ensuite une sauvegarde incluant vos repères. Il n'est pas nécessaire de recréer les comptes, de relancer les SQL ni de modifier Vercel.
+
+### Validation iPhone v0.9
+
+1. Sur les deux appareils, exporter avant la mise à jour; vérifier v0.9 et la connexion existante au duo.
+2. Ouvrir Bilan → Synthèse. Vérifier les deux profils, les périodes, les données anciennes, les états vides.
+3. Ouvrir Bilan → Mesures puis Exercices. Vérifier les courbes lorsque des relevés authentiques sont disponibles.
+4. Sur un seul appareil connecté, Bilan → Tests → Importer les repères initiaux (JSON). Attendre Synchronisé. Sur l'autre iPhone, synchroniser et vérifier les deux profils.
+5. Tester l'accès hors ligne au bilan. N'inscrire aucun résultat fictif dans l'espace réel; les tests de suivi seront facultatifs et effectués en conditions comparables.
+
+## Espace Supabase (v0.8 et suivantes)
 
 Suivre **supabase/README.md** et les scripts 01-schema.sql puis 02-link-couple.sql. Deux comptes distincts accèdent aux données des deux profils du même couple. Le serveur applique RLS et une comparaison de révision atomique. Une copie locale reste disponible hors ligne. L'ancienne clé v0.7 est indépendante et n'est jamais remplacée par la synchronisation. L'activation de l'espace cloud demande de choisir entre fusionner les données de cet appareil ou récupérer uniquement les données du duo.
 
@@ -95,8 +116,8 @@ Choisir **Séance → jour → Ensemble**. Le mode guidé s'affiche. « Liste co
 
 ### Checklist iPhone
 
-- v0.8 visible après actualisation.
-- Historiques et mensurations de v0.7 encore présents.
+- v0.9 visible après actualisation.
+- Historiques et mensurations de v0.8 encore présents.
 - Lundi, Ensemble : 12 pompes murales pour A, 8 pour B. Validation A seule ne valide pas B.
 - Passer une série, annuler, passer à la suivante.
 - Sur un mouvement supplémentaire, l'autre profil affiche Récupération.
