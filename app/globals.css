@@ -43,3 +43,14 @@ nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 .calendar-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px;color:#d4dfd1;margin:10px 0}
 .date-controls{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;margin:8px 0 12px}
 input[type=date]{min-width:0;max-width:100%;appearance:auto}
+
+/* Account and offline-first sync */
+nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sync-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#243129;border-radius:12px;padding:6px 10px;margin:8px 0}
+.sync-banner small{font-size:12px}
+.sync-banner button{flex-shrink:0}
+.sync-notice{font-weight:700;color:#d9b68c;overflow-wrap:anywhere}
+.sync-button{margin-top:14px}
+.sync-conflict{border:1px solid #c7aa76}
+.sync-conflict li{margin:8px 0;overflow-wrap:anywhere}
+@media(min-width:620px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
