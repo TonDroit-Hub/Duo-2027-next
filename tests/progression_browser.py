@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         page.on('dialog',lambda d:d.accept())
         page.clock.set_fixed_time(datetime(2027,1,7,12,tzinfo=ZoneInfo('America/Toronto')))
         page.goto(URL)
-        expect(page.get_by_text('v0.6',exact=True)).to_be_visible()
+        expect(page.get_by_text('v0.7',exact=True)).to_be_visible()
         page.get_by_role('button',name='Programme',exact=True).click()
         with tempfile.TemporaryDirectory() as tmp:
             f=Path(tmp)/'legacy.json';f.write_text(json.dumps(fixture))
