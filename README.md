@@ -1,15 +1,31 @@
-# DUO 2027 — v0.9.0
+# DUO 2027 — v1.0.0
 
-Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisable hors ligne. La v0.9 ajoute **un tableau de bord de suivi individuel**, avec courbes de mensurations, séries validées, assiduité, bilans et repères de départ privés. Supabase, calendrier et mode guidé demeurent disponibles.
+Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisable hors ligne. La v1.0 renouvelle l’identité visuelle et simplifie la navigation. Toutes les fonctionnalités de v0.9 sont conservées.
 
-## Mise à jour depuis v0.8
+## Mise à jour depuis v0.9
 
-1. Sur les deux iPhone, exporter les données depuis **Programme → Exporter mes données**. Conserver les JSON dans Fichiers, séparément; ne jamais les verser au dépôt.
-2. Décompresser l'archive de mise à jour; copier **son contenu** à la racine du dépôt existant `duo-2027-next`, en remplaçant les fichiers de même nom et en ajoutant les nouveaux. Conserver tous les autres fichiers (en particulier `public/icons/*.png`, le manifeste, `vercel.json`).
-3. Valider le tout dans **un seul commit**. Aucun nouveau dépôt ni projet Vercel, changement de variables, ou script SQL à exécuter si la v0.8 connectée fonctionne déjà.
-4. Attendre le déploiement de production Vercel. Garder la même URL et le même écran d'accueil.
-5. Ouvrir DUO en ligne. Si l'application affiche « Une mise à jour est prête », toucher Recharger. Au besoin fermer puis rouvrir l'application en ligne; vérifier le numéro v0.9 avant de commencer les tests.
-6. Vérifier les anciennes entrées dans Historique et Mesures. La clé locale `duo2027-v1` demeure inchangée; l'import n'est nécessaire qu'en cas de perte ou de changement d'origine. Il remplace le contenu du stockage, ne fusionne pas les sauvegardes.
+1. Sur chaque iPhone connecté, vérifier **Compte → Synchronisé**, puis exporter les données depuis **Programme → Exporter mes données**. Conserver les JSON privés hors du dépôt.
+2. Décompresser l'archive de mise à jour et copier **son contenu** à la racine du dépôt actuel, en remplaçant les fichiers homonymes et en ajoutant les nouveaux. Remplacer aussi les trois PNG dans `public/icons/`. Conserver tous les autres fichiers.
+3. Valider en un seul commit. Garder la même URL Vercel, le même projet Supabase, les deux comptes, les variables et la configuration Vercel. Aucun SQL à exécuter.
+4. Attendre le déploiement, ouvrir DUO en ligne et toucher Recharger si le bandeau de mise à jour apparaît. Vérifier v1.0 en haut de l'application. Si nécessaire, fermer puis rouvrir l'application.
+5. L'ancienne icône iOS peut rester en cache malgré la mise à jour. Elle n'empêche pas d'utiliser la v1.0. Si vous voulez actualiser l'icône de l'écran d'accueil, ne retirez pas l'ancien raccourci avant d'avoir vérifié la synchronisation et conservé les sauvegardes des deux appareils. Ouvrir ensuite l'URL de production dans Safari et utiliser Ajouter à l'écran d'accueil si nécessaire.
+6. Vérifier Historique, Bilan et Compte. Ne pas restaurer de sauvegarde simplement pour actualiser l'application.
+
+## Nouveauté v1.0 — accueil et navigation
+
+- **Accueil** : date du jour, séance prévue, durée indicative, accès direct à votre profil et au mode ensemble. Les deux états du jour affichent seulement les séries réellement cochées, sans classement. Une séance enregistrée conserve son état; un brouillon peut être repris. Avant le 1er janvier 2027, l'accueil propose seulement la séance de référence.
+- **Séance**, **Calendrier**, **Bilan** : mêmes fonctions qu'en v0.9. La barre inférieure facilite la navigation à une main.
+- **Plus** : Historique, Mesures, Progression, Exercices, Programme (sauvegardes), Compte.
+- **Compte** : accessible également en haut de l'écran. Le bandeau de synchronisation distingue les états existants. La copie locale, les clés de stockage, le format JSON et les règles Supabase ne changent pas.
+- Nouvelle icône originale : deux figurines sans visage, une en étirement et l'autre en squat; fond vert forêt, accents sauge et ivoire. Palette claire, cibles tactiles d'au moins 44 px, barre de navigation compatible avec les marges de sécurité iPhone.
+
+### Validation sur vos deux iPhone
+
+1. Vérifier v1.0, le logo interne, cinq onglets, les anciennes données et le compte.
+2. Depuis Accueil, vérifier la séance du jour et le profil associé au compte; revenir au calendrier puis à l'accueil. Vérifier le mode Ensemble, sans créer de résultats fictifs.
+3. Tester les six entrées de Plus, et les quatre rubriques du Bilan.
+4. Après mise en cache, ouvrir en mode avion; vérifier la présence du logo, la séance et les données. Revenir en ligne et vérifier Synchronisé.
+5. L'icône de l'écran d'accueil peut être mise à jour plus tard. Ce n'est pas un blocage de fonctionnalité.
 
 ### Configuration Vercel conservée
 
@@ -116,8 +132,8 @@ Choisir **Séance → jour → Ensemble**. Le mode guidé s'affiche. « Liste co
 
 ### Checklist iPhone
 
-- v0.9 visible après actualisation.
-- Historiques et mensurations de v0.8 encore présents.
+- v1.0 visible après actualisation.
+- Historiques et mensurations des versions précédentes encore présents.
 - Lundi, Ensemble : 12 pompes murales pour A, 8 pour B. Validation A seule ne valide pas B.
 - Passer une série, annuler, passer à la suivante.
 - Sur un mouvement supplémentaire, l'autre profil affiche Récupération.
@@ -139,10 +155,10 @@ npm run typecheck
 npm run preview
 ```
 
-Tests navigateur facultatifs (Python Playwright + Chromium) : `python tests/guided_browser.py` et `python tests/browser_smoke.py` et `python tests/progression_browser.py` lorsque le serveur `npm run preview` est démarré. Voir docs/VALIDATION.md.
+Tests navigateur facultatifs (Python Playwright + Chromium) : `python tests/guided_browser.py` et `python tests/browser_smoke.py` et `python tests/progression_browser.py` et `python tests/design_browser.py` lorsque le serveur `npm run preview` est démarré. Voir docs/VALIDATION.md.
 
 ## Données et limites
 
 La clé locale `duo2027-v1` et les champs `sessions`, `actual`, `completed`, `measures` sont maintenus. Les champs optionnels `skipped`, `exerciseFeedback`, `sessionFeels`, `prescriptions` et `progressionChanges` sont conservés ou ajoutés sans réécriture systématique du passé; les nouveaux bilans intègrent aussi la prescription exacte (séries et objectif). Les sauvegardes des anciennes versions restent importables. Une sauvegarde invalide n'écrase pas les données.
 
-Les 7 journées types, les deux prescriptions et les 17 fiches techniques restent identiques. Il n'y a ni changement automatique de difficulté sans confirmation, ni calendrier annuel dynamique, ni authentification, ni synchronisation Supabase. Deux téléphones conservent des données distinctes; le mode couple est un écran commun sur un même appareil. Exporter régulièrement, car le stockage local peut être effacé par le système ou une suppression des données du site.
+Les 7 journées types, les deux prescriptions et les 17 fiches techniques restent identiques. Il n’y a pas de changement automatique de difficulté sans confirmation. En mode local, deux téléphones conservent des données distinctes; en mode connecté, les deux membres partagent les données du duo. Le mode couple est un écran commun sur un même appareil. Exporter régulièrement, car le stockage local peut être effacé par le système ou une suppression des données du site.
