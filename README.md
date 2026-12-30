@@ -1,14 +1,14 @@
-# DUO 2027 — v0.6.0
+# DUO 2027 — v0.7.0
 
-Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisable hors ligne. La v0.6 ajoute le **moteur de progression individualisée** au mode couple de v0.5.
+Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisable hors ligne. La v0.7 ajoute le **calendrier annuel** au moteur de progression individualisée et au mode couple.
 
-## Mise à jour depuis v0.5
+## Mise à jour depuis v0.6
 
 1. Sur les deux iPhone, exporter les données depuis **Programme → Exporter mes données**. Conserver les JSON dans Fichiers, séparément; ne jamais les verser au dépôt.
 2. Décompresser l'archive de mise à jour; copier **son contenu** à la racine du dépôt existant `duo-2027-next`, en remplaçant les fichiers de même nom et en ajoutant les nouveaux. Conserver tous les autres fichiers (en particulier `public/icons/*.png`, le manifeste, `next.config.ts`, `vercel.json`).
 3. Valider le tout dans **un seul commit**. Aucun nouveau dépôt, projet Vercel, compte ou variable d'environnement.
 4. Attendre le déploiement de production Vercel. Garder la même URL et le même écran d'accueil.
-5. Ouvrir DUO en ligne. Si l'application affiche « Une mise à jour est prête », toucher Recharger. Au besoin fermer puis rouvrir l'application en ligne; vérifier le numéro v0.6 avant de commencer les tests.
+5. Ouvrir DUO en ligne. Si l'application affiche « Une mise à jour est prête », toucher Recharger. Au besoin fermer puis rouvrir l'application en ligne; vérifier le numéro v0.7 avant de commencer les tests.
 6. Vérifier les anciennes entrées dans Historique et Mesures. La clé locale `duo2027-v1` demeure inchangée; l'import n'est nécessaire qu'en cas de perte ou de changement d'origine. Il remplace le contenu du stockage, ne fusionne pas les sauvegardes.
 
 ### Configuration Vercel conservée
@@ -25,13 +25,30 @@ Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisa
 
 Next.js compile en export statique. Le service worker est généré dans `out/sw.js` à chaque compilation, avec cache identifié par le contenu.
 
-## Nouveauté : onglet Progression
+## Nouveauté : calendrier 2027
+
+- Les 365 dates du 1er janvier au 31 décembre donnent accès aux séances des deux profils, à leur statut et à la phase du programme. En dehors de 2027, la semaine de référence reste disponible.
+- Les 1er–3 janvier servent de démarrage. À partir du lundi 4 janvier : cycles continus de quatre semaines, trois normales et une allégée (une série de moins par exercice de renforcement, minimum une; samedi cardio doux). Les cycles traversent les frontières des mois.
+- Certaines autres séances du samedi privilégient cardio et mobilité selon la phase. Les six phases bimestrielles indiquent les priorités, sans imposer une hausse de difficulté. Les exercices et variantes individuels déjà validés constituent la base de travail.
+- Les objectifs de répétitions/durée de la v0.6 restent applicables après accord. Une semaine allégée ne fournit pas une preuve suffisante pour augmenter; les signaux de difficulté et d’inconfort restent pris en compte.
+- Un point de chaque profil indique séance complète, partielle, commencée ou non enregistrée. Le compteur mensuel inclut les bilans complets et partiels. Le dernier dimanche du mois propose un bilan facultatif vers Mesures.
+- Le calendrier ne réécrit ni séances commencées, ni anciennes prescriptions, ni bilans. Une séance nouvelle en 2027 mémorise la version du calendrier dans le champ facultatif schedule, ainsi que sa prescription exacte.
+- Les durées sont des repères, non des obligations. Repos le dimanche; pas de rattrapage des séances manquées.
+
+### Tests de la v0.7 sur vos iPhone
+
+1. Ouvrir Calendrier, aller à février puis revenir à janvier. Vérifier les dates et la distinction des deux points.
+2. Sélectionner le lundi 4 janvier : séance régulière. Comparer au lundi 25 janvier : une série de moins par exercice de renforcement. Ne pas enregistrer de séances fictives.
+3. Sélectionner le samedi 30 janvier : Cardio doux; ouvrir la séance et vérifier la même date dans le mode Ensemble. Le dimanche 31 janvier affiche le bilan mensuel facultatif.
+4. Vérifier Historique et Progression; passer en mode avion après mise en cache, rouvrir Calendrier.
+
+## Onglet Progression (v0.6 et suivantes)
 
 Sélectionner Toi ou Ton épouse. Les recommandations sont propres au profil et à la variante exacte de l'exercice. Les données proviennent uniquement de vos bilans réellement enregistrés. Au début, « À observer » est normal.
 
 | État | Signification |
 |---|---|
-| Progression possible | Deux dates distinctes dans les 28 derniers jours au même niveau, séries intégralement validées, objectif haut atteint, ressenti Facile, technique Propre, sans inconfort global ou par exercice. |
+| Progression possible | Deux dates distinctes hors semaine allégée dans les 28 derniers jours au même niveau, séries intégralement validées, objectif haut atteint, ressenti Facile, technique Propre, sans inconfort global ou par exercice. |
 | Allègement proposé | Dernière séance comparable explicitement difficile ou technique à améliorer. |
 | Maintien | Pas de justification pour changer, ou plafond de progression atteint. |
 | À observer | Pas encore assez de données (résultats, technique, ressenti ou niveau actuel). |
@@ -39,7 +56,7 @@ Sélectionner Toi ou Ton épouse. Les recommandations sont propres au profil et 
 | Progression manuelle | Cardio, mobilité, respiration ou variante non identifiée de façon certaine. |
 | Modification planifiée | Décision confirmée, en attente de sa date d'effet. |
 
-Le moteur ne modifie que le nombre de répétitions (+/−1) ou le temps d'un gainage (+/−2 secondes) à la fois. Il conserve les séries, les variantes et les familles de mouvement. Il plafonne les exercices éligibles à 15 répétitions ou 30 secondes, avec un minimum de 1 répétition ou 5 secondes. Les objectifs en fourchette sont déplacés de la même quantité, dans ces limites. Ce sont des seuils internes de conception prudents, pas un protocole médical universel. Une variante plus difficile devra être appréciée séparément.
+Le moteur ne modifie que le nombre de répétitions (+/−1) ou le temps d'un gainage (+/−2 secondes) à la fois. Il conserve les séries, les variantes et les familles de mouvement; le calendrier réduit indépendamment les séries lors des semaines allégées. Il plafonne les exercices éligibles à 15 répétitions ou 30 secondes, avec un minimum de 1 répétition ou 5 secondes. Les objectifs en fourchette sont déplacés de la même quantité, dans ces limites. Ce sont des seuils internes de conception prudents, pas un protocole médical universel. Une variante plus difficile devra être appréciée séparément.
 
 - Le bouton de confirmation prend effet à partir du lendemain, uniquement sur les nouvelles séances. Vous pouvez annuler une modification avant sa prise d'effet. Une séance déjà commencée, même programmée dans le futur, garde son ancienne prescription.
 - Les objectifs sont fixés dès la première inscription de données d'un profil pour cette séance, puis conservés dans le bilan. Pas de réécriture de l'historique.
@@ -72,8 +89,8 @@ Choisir **Séance → jour → Ensemble**. Le mode guidé s'affiche. « Liste co
 
 ### Checklist iPhone
 
-- v0.6 visible après actualisation.
-- Historiques et mensurations de v0.5 encore présents.
+- v0.7 visible après actualisation.
+- Historiques et mensurations de v0.6 encore présents.
 - Lundi, Ensemble : 12 pompes murales pour A, 8 pour B. Validation A seule ne valide pas B.
 - Passer une série, annuler, passer à la suivante.
 - Sur un mouvement supplémentaire, l'autre profil affiche Récupération.
