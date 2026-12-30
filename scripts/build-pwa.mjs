@@ -21,9 +21,9 @@ const hash=createHash('sha256');
 const template=await readFile('scripts/sw-template.js','utf8');hash.update(template);
 for(const file of files){hash.update(path.relative(out,file));hash.update(await readFile(file));}
 const version=hash.digest('hex').slice(0,16);
-await writeFile(path.join(out,'sw.js'),template.replace('__DUO_CACHE__','duo-2027-v09-'+version).replace('__DUO_ASSETS__',JSON.stringify(assets)));
+await writeFile(path.join(out,'sw.js'),template.replace('__DUO_CACHE__','duo-2027-v10-'+version).replace('__DUO_ASSETS__',JSON.stringify(assets)));
 for(const icon of ['icon-192.png','icon-512.png','apple-touch-icon.png']){
  try{await stat(path.join(out,'icons',icon));}
- catch{console.warn('Icône d’origine manquante : public/icons/'+icon+' — à copier du dépôt v0.3 avant publication.');}
+ catch{console.warn('Icône DUO manquante : public/icons/'+icon+' — à copier depuis l’archive v1.0 avant publication.');}
 }
 console.log('PWA : '+assets.length+' ressources précachées, version '+version);
