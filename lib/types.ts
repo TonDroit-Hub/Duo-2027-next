@@ -1,7 +1,8 @@
+import type {InitialTest,Retest} from './assessments';
 export type Person = 'A' | 'B';
 export type Profile = Person | 'both';
 export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-export type Page = 'today' | 'history' | 'measure' | 'library' | 'info' | 'progression' | 'calendar' | 'account';
+export type Page = 'today' | 'history' | 'measure' | 'library' | 'info' | 'progression' | 'calendar' | 'account' | 'dashboard';
 export type Prescription = [name: string, sets: number, target: number | string];
 export type TrainingPlans = Record<Day, Record<Person, Prescription[]>>;
 export type ExerciseLibrary = Record<string, [muscles: string, execution: string, avoid: string, easier: string, progression: string]>;
@@ -24,5 +25,7 @@ export type DuoData = {
   prescriptions?: Record<string, Prescription[]>;
   progressionChanges?: ProgressionChange[];
   measures: Measurement[];
+  initialTests?: Partial<Record<Person,InitialTest>>;
+  retests?: Record<string,Retest>;
   [key: string]: unknown;
 };

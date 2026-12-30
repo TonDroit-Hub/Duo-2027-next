@@ -1,6 +1,7 @@
 import type { DuoData, Prescription } from './types';
 import { eligible,validDay,weekday,variants,adjusted } from './progression.ts';
 import {annualWorkout,inYear,SCHEDULE} from './calendar.ts';
+import {validInitial,validRetest} from './assessments.ts';
 import { workout } from './program.ts';
 export const KEY = 'duo2027-v1';
 export const emptyData = (): DuoData => ({ sessions:{}, measures:[], actual:{}, completed:{} });
@@ -62,6 +63,8 @@ export function decodeBackup(raw:string): DuoData {
       if(!original||!object(a.prescribed)||!allowed(original,a.prescribed.target,a.prescribed.sets))throw new Error('Objectif historique invalide.');
     }
   }
+  if(d.initialTests!==undefined&&(!object(d.initialTests)||!Object.entries(d.initialTests).every(([p,v])=>person(p)&&validInitial(v))))throw new Error('Repères initiaux invalides.');
+  if(d.retests!==undefined&&(!object(d.retests)||!Object.entries(d.retests).every(([k,v])=>validRetest(v)&&k===v.date+v.p)))throw new Error('Tests de suivi invalides.');
   return {...d, actual, completed} as DuoData;
 }
 export function downloadBackup(raw:string,filename='duo-sauvegarde.json') {

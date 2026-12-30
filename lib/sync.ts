@@ -44,10 +44,13 @@ function decompose(d:DuoData):Groups{
   if(m)add('session:'+m[1]+m[2],m[1]+' · '+person(m[2])+' (séance)',field,key,value);
   else add('legacy:'+field+':'+key,'Donnée ancienne · '+field+' · '+key,field,key,value);
  }
+ // v0.9: follow-up tests are separate atomic records, not part of daily workouts.
+ for(const [p,value] of Object.entries(d.initialTests??{}))add('initial:'+p,person(p)+' (repères initiaux)','initialTests',p,value);
+ for(const [key,value] of Object.entries(d.retests??{}))add('retest:'+key,value.date+' · '+person(value.p)+' (test de suivi)','retests',key,value);
  // Preserve simultaneous independent profiles/dates; same-day measurement records are treated atomically.
  d.measures.forEach((value,i)=>add('measure:'+value.date+value.p,value.date+' · '+person(value.p)+' (mesures)','measures',String(i),value));
  (d.progressionChanges??[]).forEach((value,i)=>add('progression:'+value.p+':'+value.name,person(value.p)+' · '+value.name+' (progression)','progressionChanges',String(i),value));
- for(const [key,value] of Object.entries(d))if(![...maps,'measures','progressionChanges'].includes(key as never))add('extra:'+key,'Donnée complémentaire · '+key,'extra',key,value);
+ for(const [key,value] of Object.entries(d))if(![...maps,'measures','progressionChanges','initialTests','retests'].includes(key as never))add('extra:'+key,'Donnée complémentaire · '+key,'extra',key,value);
  return g;
 }
 const normalize=(g:Group|undefined)=>g?.entries.map(e=>e.field==='measures'||e.field==='progressionChanges'?{...e,key:''}:e).sort((a,b)=>(a.field+':'+a.key).localeCompare(b.field+':'+b.key));
