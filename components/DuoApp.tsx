@@ -12,9 +12,10 @@ import ExerciseDetails from './ExerciseDetails';
 import RestTimer from './RestTimer';
 import GuidedWorkout from './GuidedWorkout';
 import Progression from './Progression';
-import {freezeWorkout,acceptRecommendation,cancelScheduled,todayKey} from '../lib/progression';
+import Calendar from './Calendar';
+import {freezeWorkout,acceptRecommendation,cancelScheduled,todayKey,validDay,weekday,plusDays} from '../lib/progression';
 import {changeSet,stopExercise,saveFeedback,sessionFeel,snapshot,progress,type SetStatus} from '../lib/couple';
-const tabs: [Page,string][]=[['today','Séance'],['history','Historique'],['measure','Mesures'],['progression','Progression'],['library','Exercices'],['info','Programme']];
+const tabs: [Page,string][]=[['today','Séance'],['calendar','Calendrier'],['history','Historique'],['measure','Mesures'],['progression','Progression'],['library','Exercices'],['info','Programme']];
 
 export default function DuoApp(){
  const [data,setData]=useState<DuoData|null>(null);
@@ -58,7 +59,9 @@ export default function DuoApp(){
    }catch{setMessage('Impossible de sauvegarder. Exportez vos données et vérifiez le stockage du navigateur.');return false;}
  },[]);
  function go(p:Page){setPage(p);setDetail(null);setMessage('');window.scrollTo(0,0);}
- function selectDay(d:Day){setDay(d);setDate(weekDate(d));setMessage('');}
+ function selectDate(d:string){if(!validDay(d))return;setDay(weekday(d));setDate(d);setMessage('');}
+ function selectDay(d:Day){selectDate(plusDays(date,d-weekday(date)));}
+ function openDate(d:string){selectDate(d);go('today');}
  function openDetail(name:string){setDetail(name);window.scrollTo(0,0);}
  function status(p:Person,i:number,s:number,v:SetStatus){
    commit(d=>changeSet(freezeWorkout(d,date,day,p),date,p,i,s,v));
@@ -106,11 +109,11 @@ export default function DuoApp(){
  const tick=useCallback(()=>{if(deadline!==null){const n=Math.max(0,Math.ceil((deadline-Date.now())/1000));setRemaining(n);if(!n)setDeadline(null);}},[deadline]);
  // Timer remains active across the five views; wall-clock time is used after backgrounding.
  useEffect(()=>{if(deadline===null)return;tick();const id=window.setInterval(tick,250);document.addEventListener('visibilitychange',tick);return()=>{window.clearInterval(id);document.removeEventListener('visibilitychange',tick);};},[deadline,tick]);
- return <><header><div className="topline"><div className="tag">DUO / 2027</div><small>v0.6</small></div><h1>Un jour à la fois.</h1></header>
+ return <><header><div className="topline"><div className="tag">DUO / 2027</div><small>v0.7</small></div><h1>Un jour à la fois.</h1></header>
  {update&&<aside className="status">Une mise à jour est prête. <button onClick={()=>window.location.reload()}>Recharger</button></aside>}
  {loadError?<main><section className="error"><h2>Sauvegarde inaccessible</h2><p>Vos données n’ont pas été écrasées. Exportez la copie brute si elle est accessible, ou restaurez votre sauvegarde JSON valide.</p>{rawBackup!==null&&<button onClick={()=>downloadBackup(rawBackup,'duo-sauvegarde-brute.json')}>Exporter la copie brute</button>}<label>Restaurer une sauvegarde JSON<input type="file" accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];if(f)void importData(f);e.target.value='';}}/></label></section>{message&&<p role="status">{message}</p>}</main>:!data?<main><section>Chargement de vos données locales…</section></main>:<>
  <nav aria-label="Navigation principale">{tabs.map(([v,l])=><button key={v} aria-current={page===v?'page':undefined} className={page===v?'active':''} onClick={()=>go(v)}>{l}</button>)}</nav>
  {message&&<p role="status" className={'status '+(/invalid|Impossible|Entrer/.test(message)?'error':'success')}>{message}</p>}
- <main>{detail?<ExerciseDetails name={detail} onBack={()=>{setDetail(null);}}/>:page==='today'?<><Workout {...{day,date,profile,data}} feels={{A:sessionFeel(data,date,'A'),B:sessionFeel(data,date,'B')}} onDay={selectDay} onProfile={setProfile} onCheck={toggle} onActual={record} onFeel={feel} onFinish={finish} onDetail={openDetail} guided={guided} onGuided={setGuided} onStatus={status} onFeedback={feedback} onStop={stop} guide={<GuidedWorkout key={date} {...{day,date,data,actions,rest}}/>}/>{!(profile==='both'&&guided)&&rest}<p className="muted">Si douleur articulaire nette, arrêter l’exercice. Ne pas s’entraîner à travers une douleur qui augmente.</p></>:page==='history'?<History data={data}/>:page==='measure'?<Measurements data={data} onAdd={addMeasure}/>:page==='progression'?<Progression data={data} onAccept={accept} onCancel={cancel}/>:page==='library'?<><h2>Bibliothèque des exercices</h2><p>Choisissez un mouvement pour voir les consignes et variantes.</p><section className="lib-list">{Object.keys(library).map(n=><button key={n} onClick={()=>openDetail(n)}>{n}</button>)}</section></>:<ProgramInfo onExport={exportData} onImport={importData} offline={offline}/>}</main></>}
+ <main>{detail?<ExerciseDetails name={detail} onBack={()=>{setDetail(null);}}/>:page==='today'?<><Workout {...{day,date,profile,data}} feels={{A:sessionFeel(data,date,'A'),B:sessionFeel(data,date,'B')}} onDay={selectDay} onDate={selectDate} onProfile={setProfile} onCheck={toggle} onActual={record} onFeel={feel} onFinish={finish} onDetail={openDetail} guided={guided} onGuided={setGuided} onStatus={status} onFeedback={feedback} onStop={stop} guide={<GuidedWorkout key={date} {...{day,date,data,actions,rest}}/>}/>{!(profile==='both'&&guided)&&rest}<p className="muted">Si douleur articulaire nette, arrêter l’exercice. Ne pas s’entraîner à travers une douleur qui augmente.</p></>:page==='calendar'?<Calendar data={data} date={date} onOpen={openDate} onMeasure={()=>go('measure')}/>:page==='history'?<History data={data}/>:page==='measure'?<Measurements data={data} onAdd={addMeasure}/>:page==='progression'?<Progression data={data} onAccept={accept} onCancel={cancel}/>:page==='library'?<><h2>Bibliothèque des exercices</h2><p>Choisissez un mouvement pour voir les consignes et variantes.</p><section className="lib-list">{Object.keys(library).map(n=><button key={n} onClick={()=>openDetail(n)}>{n}</button>)}</section></>:<ProgramInfo onExport={exportData} onImport={importData} offline={offline}/>}</main></>}
  <footer>Données conservées dans ce navigateur. Pas de synchronisation entre appareils dans cette version.</footer></>;
 }
