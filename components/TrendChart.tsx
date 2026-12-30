@@ -13,11 +13,11 @@ export default function TrendChart({points,unit,label}:{points:Point[];unit:stri
  return <><div className="trend-chart">
   <svg viewBox="0 0 340 174" role="img" aria-label={label+' : '+points.length+' relevé(s), de '+numberLabel(points[0].value)+' à '+numberLabel(points.at(-1)!.value)+' '+unit}>
    <title>{label} · {unit}</title>
-   {ticks.map((v,i)=><g key={i}><line x1="48" x2="326" y1={y(v)} y2={y(v)} stroke="#41564a" strokeDasharray="3 4"/><text x="42" y={y(v)+4} textAnchor="end" fill="#b6c2b8" fontSize="10">{numberLabel(v)}</text></g>)}
-   {points.length>1&&<path d={path} stroke="#d9b68c" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" fill="none"/>}
-   {points.map((p,i)=><circle key={p.date} cx={x(p.date)} cy={y(p.value)} r={points.length>100?1.8:3.5} fill={i===points.length-1?'#f2d6ae':'#d9b68c'} stroke="#243129" strokeWidth=".9"><title>{p.date} · {numberLabel(p.value)} {unit}</title></circle>)}
-   <text x={start===end?188:48} y="157" textAnchor={start===end?'middle':'start'} fill="#b6c2b8" fontSize="11">{shortDate(points[0].date)}</text>
-   {start!==end&&<text x="326" y="157" textAnchor="end" fill="#b6c2b8" fontSize="11">{shortDate(points.at(-1)!.date)}</text>}
+   {ticks.map((v,i)=><g key={i}><line x1="48" x2="326" y1={y(v)} y2={y(v)} stroke="#d4dfd1" strokeDasharray="3 4"/><text x="42" y={y(v)+4} textAnchor="end" fill="#52675b" fontSize="10">{numberLabel(v)}</text></g>)}
+   {points.length>1&&<path d={path} stroke="#286345" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" fill="none"/>}
+   {points.map((p,i)=><circle key={p.date} cx={x(p.date)} cy={y(p.value)} r={points.length>100?1.8:3.5} fill={i===points.length-1?'#173f32':'#286345'} stroke="#ffffff" strokeWidth=".9"><title>{p.date} · {numberLabel(p.value)} {unit}</title></circle>)}
+   <text x={start===end?188:48} y="157" textAnchor={start===end?'middle':'start'} fill="#52675b" fontSize="11">{shortDate(points[0].date)}</text>
+   {start!==end&&<text x="326" y="157" textAnchor="end" fill="#52675b" fontSize="11">{shortDate(points.at(-1)!.date)}</text>}
   </svg>
  </div><details className="dashboard-details"><summary>Voir les relevés ({points.length})</summary><div className="chart-table-scroll"><table className="data-table"><thead><tr><th>Date</th><th>{unit}</th></tr></thead><tbody>{points.slice().reverse().map(p=><tr key={p.date}><td>{p.date}</td><td>{numberLabel(p.value)}</td></tr>)}</tbody></table></div></details></>;
 }
