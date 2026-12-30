@@ -54,3 +54,50 @@ nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 .sync-conflict{border:1px solid #c7aa76}
 .sync-conflict li{margin:8px 0;overflow-wrap:anywhere}
 @media(min-width:620px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* v0.9 · dashboard — mobile-first, consistent with DUO's existing colors. */
+nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+.guided{scroll-margin-top:170px}
+@media(min-width:520px){nav{grid-template-columns:repeat(5,minmax(0,1fr))}.guided{scroll-margin-top:120px}}
+.dashboard h2{margin:18px 0 10px}
+.dashboard-section{padding:15px;margin:12px 0;border:1px solid #3c4c41}
+.dashboard-section h3{margin:0 0 10px;font-size:18px}
+.dashboard-controls{padding:12px}
+.dashboard-controls .mode-switch{margin:0 0 10px}
+.dash-tabs,.dash-period{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
+.dash-tabs button,.dash-period button{font-size:12px;padding:7px 3px;min-width:0;white-space:normal}
+.dash-tabs .active{background:#d9b68c;color:#19221e;font-weight:700}
+.dashboard-range{display:block;font-variant-numeric:tabular-nums;margin-top:8px}
+.dash-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dash-stat{background:#1b2820;border:1px solid #41564a;border-radius:12px;padding:11px;min-width:0}
+.dash-stat small,.dash-stat strong{display:block;overflow-wrap:anywhere}
+.dash-stat strong{font-size:25px;line-height:1.2;margin:5px 0;font-variant-numeric:tabular-nums;color:#f4e4cb}
+.attendance{padding-top:13px;margin-top:10px;border-top:1px solid #41564a}
+.attendance strong{display:block;font-size:24px;margin:5px 0 10px}
+.attendance p,.chart-note{font-size:13px;line-height:1.45;margin-bottom:0}
+.period-report .topline h3{margin:0}
+.period-metrics{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:12px;font-size:13px}
+.period-metrics span{padding:5px 7px;background:#1b2820;border-radius:8px}
+.period-report p{font-size:14px;margin:10px 0 0}
+.chart-heading{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;align-items:start}
+.chart-heading div{min-width:0}.chart-heading small,.chart-heading strong,.chart-heading b{display:block}
+.chart-heading strong{font-size:26px;font-variant-numeric:tabular-nums;color:#f4e4cb;overflow-wrap:anywhere;margin:4px 0}
+.chart-heading b{font-size:19px;font-variant-numeric:tabular-nums;color:#d9dcd2;overflow-wrap:anywhere;margin:6px 0}
+.trend-chart{margin:10px -6px 0;overflow:hidden}.trend-chart svg{width:100%;height:auto;display:block}
+.chart-empty{min-height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;border:1px dashed #48594e;border-radius:12px;margin:12px 0;padding:12px;text-align:center;color:#b6c2b8}
+.chart-empty-line{height:1px;background:#48594e;width:80%}
+.dashboard-details{margin:8px 0;border-top:1px solid #41564a;padding-top:6px}
+.dashboard-details summary{cursor:pointer;padding:10px 0;color:#d9b68c}
+.chart-table-scroll{max-height:250px;overflow:auto}
+.data-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+.data-table td,.data-table th{text-align:left;padding:8px;border-bottom:1px solid #41564a}
+.data-table td:last-child,.data-table th:last-child{text-align:right}
+.baseline-row{border-top:1px solid #41564a;padding:12px 0}
+.baseline-row>small{display:block;margin-top:6px;line-height:1.4}
+.baseline-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px}
+.baseline-values>div{background:#1b2820;border-radius:8px;padding:8px 6px;min-width:0}
+.baseline-values small,.baseline-values strong{display:block;overflow-wrap:anywhere}
+.baseline-values small{font-size:11px}.baseline-values strong{font-size:15px;margin-top:3px}
+.retest-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.retest-grid label{min-width:0;font-size:13px;margin:7px 0}
+.dashboard textarea{font:inherit;width:100%;font-size:16px;min-width:0;background:#28362e;color:inherit;border:1px solid #56665c;border-radius:12px;padding:12px;margin-top:5px}
+@media(max-width:340px){.dashboard-section{padding:11px}.dash-tabs button,.dash-period button{font-size:11px}.chart-heading strong{font-size:22px}}
