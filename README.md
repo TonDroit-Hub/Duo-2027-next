@@ -1,13 +1,17 @@
-# DUO 2027 — v1.0.0
+# DUO 2027 — v1.0.1
 
 Next.js 16 / React 19 / TypeScript 5. App web installable, en français, utilisable hors ligne. La v1.0 renouvelle l’identité visuelle et simplifie la navigation. Toutes les fonctionnalités de v0.9 sont conservées.
 
-## Mise à jour depuis v0.9
+## Correctif v1.0.1
+
+Les noms affichés sont harmonisés : Monsieur (A) et Madame (B), dans la séance, le mode Ensemble et les autres vues. Copier les fichiers de cette archive par-dessus la v1.0. Les identifiants A/B, sauvegardes, comptes, programme et données restent identiques. Aucun changement Supabase ou Vercel.
+
+## Mise à jour initiale depuis v0.9
 
 1. Sur chaque iPhone connecté, vérifier **Compte → Synchronisé**, puis exporter les données depuis **Programme → Exporter mes données**. Conserver les JSON privés hors du dépôt.
 2. Décompresser l'archive de mise à jour et copier **son contenu** à la racine du dépôt actuel, en remplaçant les fichiers homonymes et en ajoutant les nouveaux. Remplacer aussi les trois PNG dans `public/icons/`. Conserver tous les autres fichiers.
 3. Valider en un seul commit. Garder la même URL Vercel, le même projet Supabase, les deux comptes, les variables et la configuration Vercel. Aucun SQL à exécuter.
-4. Attendre le déploiement, ouvrir DUO en ligne et toucher Recharger si le bandeau de mise à jour apparaît. Vérifier v1.0 en haut de l'application. Si nécessaire, fermer puis rouvrir l'application.
+4. Attendre le déploiement, ouvrir DUO en ligne et toucher Recharger si le bandeau de mise à jour apparaît. Vérifier v1.0.1 en haut de l'application. Si nécessaire, fermer puis rouvrir l'application.
 5. L'ancienne icône iOS peut rester en cache malgré la mise à jour. Elle n'empêche pas d'utiliser la v1.0. Si vous voulez actualiser l'icône de l'écran d'accueil, ne retirez pas l'ancien raccourci avant d'avoir vérifié la synchronisation et conservé les sauvegardes des deux appareils. Ouvrir ensuite l'URL de production dans Safari et utiliser Ajouter à l'écran d'accueil si nécessaire.
 6. Vérifier Historique, Bilan et Compte. Ne pas restaurer de sauvegarde simplement pour actualiser l'application.
 
@@ -87,7 +91,7 @@ Le format JSON historique reste intact, en base JSONB versionnée, pour éviter 
 
 ## Onglet Progression (v0.6 et suivantes)
 
-Sélectionner Toi ou Ton épouse. Les recommandations sont propres au profil et à la variante exacte de l'exercice. Les données proviennent uniquement de vos bilans réellement enregistrés. Au début, « À observer » est normal.
+Sélectionner Monsieur ou Madame. Les recommandations sont propres au profil et à la variante exacte de l'exercice. Les données proviennent uniquement de vos bilans réellement enregistrés. Au début, « À observer » est normal.
 
 | État | Signification |
 |---|---|
@@ -132,7 +136,7 @@ Choisir **Séance → jour → Ensemble**. Le mode guidé s'affiche. « Liste co
 
 ### Checklist iPhone
 
-- v1.0 visible après actualisation.
+- v1.0.1 visible après actualisation.
 - Historiques et mensurations des versions précédentes encore présents.
 - Lundi, Ensemble : 12 pompes murales pour A, 8 pour B. Validation A seule ne valide pas B.
 - Passer une série, annuler, passer à la suivante.
