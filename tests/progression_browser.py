@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         page.on('dialog',lambda d:d.accept())
         page.clock.set_fixed_time(datetime(2027,1,7,12,tzinfo=ZoneInfo('America/Toronto')))
         page.goto(URL)
-        expect(page.get_by_text('v1.0',exact=True)).to_be_visible()
+        expect(page.get_by_text('v1.0.1',exact=True)).to_be_visible()
         open_secondary(page,'Programme')
         with tempfile.TemporaryDirectory() as tmp:
             f=Path(tmp)/'legacy.json';f.write_text(json.dumps(fixture))
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
         pump.get_by_role('button',name='Confirmer la progression').click()
         expect(pump).to_contain_text('Modification planifiée')
         expect(pump).to_contain_text('2027-01-08')
-        page.get_by_role('button',name='Ton épouse',exact=True).click()
+        page.get_by_role('button',name='Madame',exact=True).click()
         expect(pump).to_contain_text('Allègement proposé')
         expect(pump).to_contain_text('3 × 7 répétitions')
         pump.get_by_role('button',name='Confirmer l’allègement').click()

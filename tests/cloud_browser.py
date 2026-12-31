@@ -53,7 +53,7 @@ def open_device(browser,width,height,initial):
     page=ctx.new_page();page.clock.set_fixed_time(fixed)
     page.on('dialog',lambda d:d.accept())
     if initial:page.add_init_script("if (!localStorage.getItem('duo2027-v1'))localStorage.setItem('duo2027-v1',"+json.dumps(json.dumps(initial))+");")
-    page.goto(URL);expect(page.get_by_text('v1.0',exact=True)).to_be_visible()
+    page.goto(URL);expect(page.get_by_text('v1.0.1',exact=True)).to_be_visible()
     return ctx,page
 def account(page):
     open_secondary(page,'Compte')
@@ -87,18 +87,18 @@ with sync_playwright() as pw:
     p2.get_by_role('navigation').get_by_role('button',name='Accueil',exact=True).click()
     expect(p2.locator('.hero-top')).to_contain_text('Madame')
     p2.get_by_role('button',name='Commencer ma séance').click()
-    expect(p2.get_by_role('button',name='Ton épouse',exact=True)).to_have_attribute('aria-pressed','true')
-    rep(p2,'Toi',11)
+    expect(p2.get_by_role('button',name='Madame',exact=True)).to_have_attribute('aria-pressed','true')
+    rep(p2,'Monsieur',11)
     # Offline independent changes; merge by profile, preserving frozen targets.
     ctx1.set_offline(True);ctx2.set_offline(True)
-    set_rep(p1,'Toi',12);set_rep(p2,'Ton épouse',7)
-    p1.reload();rep(p1,'Toi',12) # local copy usable offline after reopening.
+    set_rep(p1,'Monsieur',12);set_rep(p2,'Madame',7)
+    p1.reload();rep(p1,'Monsieur',12) # local copy usable offline after reopening.
     ctx1.set_offline(False);sync_now(p1)
-    ctx2.set_offline(False);sync_now(p2);sync_now(p1);rep(p1,'Ton épouse',7)
+    ctx2.set_offline(False);sync_now(p2);sync_now(p1);rep(p1,'Madame',7)
     assert remote['payload']['actual']['2027-01-04A0:0']==12
     assert remote['payload']['actual']['2027-01-04B0:0']==7
     # Conflicting edits on the same profile/day.
-    ctx1.set_offline(True);ctx2.set_offline(True);set_rep(p1,'Toi',13);set_rep(p2,'Toi',14)
+    ctx1.set_offline(True);ctx2.set_offline(True);set_rep(p1,'Monsieur',13);set_rep(p2,'Monsieur',14)
     ctx1.set_offline(False);sync_now(p1)
     ctx2.set_offline(False);account(p2)
     expect(p2.get_by_role('heading',name='Modifications concurrentes')).to_be_visible(timeout=15000)
@@ -106,23 +106,23 @@ with sync_playwright() as pw:
     p2.get_by_role('button',name='Conserver ma version des conflits').click()
     expect(p2.locator('.sync-notice')).to_have_text('Synchronisé',timeout=15000)
     assert remote['payload']['actual']['2027-01-04A0:0']==14
-    sync_now(p1);rep(p1,'Toi',14)
+    sync_now(p1);rep(p1,'Monsieur',14)
     # v0.9: privately import synthetic baseline on one device, fetch on the second,
     # and merge follow-up assessments on the same day but different profiles.
     def open_tests(page,person):
         page.get_by_role('navigation',name='Navigation principale').get_by_role('button',name='Bilan',exact=True).click()
         page.get_by_role('button',name=person,exact=True).click()
         page.locator('.dash-tabs').get_by_role('button',name='Tests',exact=True).click()
-    open_tests(p1,'Toi')
+    open_tests(p1,'Monsieur')
     with tempfile.TemporaryDirectory() as tmp:
         f=Path(tmp)/'baseline.json';f.write_text(json.dumps({'format':'duo2027-initial-tests-v1','profiles':{'A':{'period':'2026-12','values':{'wall':{'value':9}}},'B':{'period':'2026-12','values':{'wall':{'value':6}}}}}))
         p1.get_by_label('Importer les repères initiaux',exact=True).set_input_files(str(f))
         expect(p1.get_by_text('Repères initiaux importés.')).to_be_visible()
     sync_now(p1);sync_now(p2)
-    open_tests(p2,'Ton épouse')
+    open_tests(p2,'Madame')
     expect(p2.locator('.baseline-row').first).to_contain_text('6 rép.')
     ctx1.set_offline(True);ctx2.set_offline(True)
-    for page,person,value in [(p1,'Toi','12'),(p2,'Ton épouse','8')]:
+    for page,person,value in [(p1,'Monsieur','12'),(p2,'Madame','8')]:
         open_tests(page,person)
         page.get_by_role('button',name='Saisir un test de suivi').click()
         page.get_by_label('Pompes au mur (rép.)',exact=True).fill(value)
@@ -132,7 +132,7 @@ with sync_playwright() as pw:
     ctx2.set_offline(False);sync_now(p2);sync_now(p1)
     assert remote['payload']['retests']['2027-01-04A']['values']['wall']==12
     assert remote['payload']['retests']['2027-01-04B']['values']['wall']==8
-    open_tests(p1,'Ton épouse')
+    open_tests(p1,'Madame')
     expect(p1.locator('.baseline-row').first).to_contain_text('+2 rép.')
     # An unauthorized third account cannot activate a workspace.
     ctx3,p3=open_device(browser,375,812,None);login(p3,'c@example.test')
@@ -141,7 +141,7 @@ with sync_playwright() as pw:
     # Logout exposes only the original local store. Cloud is unaffected.
     account(p1);p1.get_by_role('button',name='Déconnecter cet appareil').click()
     expect(p1.get_by_role('heading',name='Retrouver votre duo')).to_be_visible()
-    rep(p1,'Toi',11)
+    rep(p1,'Monsieur',11)
     assert remote['payload']['actual']['2027-01-04A0:0']==14
     assert p1.evaluate("localStorage.getItem('duo2027-active-cloud-v1')") is None
     assert p1.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
