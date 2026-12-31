@@ -1,6 +1,6 @@
 import type { Day, Person, Prescription } from './types';
 import { plans } from './plans.ts';
-export const people = { A: 'Toi', B: 'Ton épouse' } as const;
+export const people = { A: 'Monsieur', B: 'Madame' } as const;
 export const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'] as const;
 export const types = ['Récupération','Haut du corps','Jambes & fessiers','Cardio doux','Haut du corps & gainage','Fessiers & tronc','Corps entier'] as const;
 export const phases = ['Fondations','Construction','Transformation','Consolidation','Intensification','Maîtrise'] as const;

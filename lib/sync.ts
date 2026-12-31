@@ -1,4 +1,5 @@
 import type {DuoData,Person} from './types';
+import {people} from './program.ts';
 import {decodeBackup,emptyData} from './storage.ts';
 export type Member={userId:string;duoId:string;profile:Person};
 export type Remote={id:string;revision:number;payload:DuoData;updated_at:string};
@@ -38,7 +39,7 @@ function decompose(d:DuoData):Groups{
   if(!g.has(id))g.set(id,{label,entries:[]});
   g.get(id)!.entries.push({field,key,value});
  };
- const person=(p:string)=>p==='A'?'Toi':'Ton épouse';
+ const person=(p:string)=>p==='A'?people.A:people.B;
  for(const field of maps)for(const [key,value] of Object.entries(d[field]??{})){
   const m=key.match(/^(\d{4}-\d{2}-\d{2})([AB])/);
   if(m)add('session:'+m[1]+m[2],m[1]+' · '+person(m[2])+' (séance)',field,key,value);
