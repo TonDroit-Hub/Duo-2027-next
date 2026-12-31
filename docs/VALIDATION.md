@@ -1,6 +1,10 @@
-# Validation technique — DUO 1.0
+# Validation technique — DUO 1.0.1
 
-## Périmètre
+## Correctif v1.0.1
+
+Harmonisation des libellés Monsieur (A) et Madame (B). Les identifiants, données, fonctions sportives, comptes et règles de synchronisation restent intacts. Build statique et 37 tests unitaires réussis; validation de la sélection des deux profils, du mode Ensemble, des rubriques et de la reprise hors ligne aux deux tailles mobiles.
+
+## Périmètre v1.0
 
 Mise à jour incrémentale depuis v0.9. Nouveau logo original, palette vert forêt/sauge, écran d'accueil, barre de navigation à cinq entrées, page Plus et en-tête de séance compact. Les comptes, le programme annuel, les clés locales, la fusion Supabase, les règles SQL, les repères privés, les données et la configuration Vercel restent inchangés.
 
