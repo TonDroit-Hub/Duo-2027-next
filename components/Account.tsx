@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import {people} from '../lib/program';
 import {pending,summarize} from '../lib/sync';
 import type {DuoStore} from '../lib/use-duo-store';
 export default function Account({store}:{store:DuoStore}){
@@ -15,7 +16,7 @@ export default function Account({store}:{store:DuoStore}){
  {!configured&&<section><h3>Mode local</h3><p>Supabase n’est pas encore configuré dans ce déploiement. Les séances et sauvegardes locales restent disponibles.</p></section>}
  {configured&&!member&&!candidate&&<section><h3>Retrouver votre duo</h3><p>Connectez votre compte créé par l’administrateur. Les deux membres d’un même duo ont accès à toutes les données de cet espace, y compris les mesures et ressentis.</p>{form}</section>}
  {candidate&&!member&&<section>
- <h3>Activer votre espace privé</h3><p>Profil {candidate.member.profile==='A'?'Toi (A)':'Ton épouse (B)'}. Les deux comptes autorisés pourront consulter et modifier les données des deux profils.</p>
+ <h3>Activer votre espace privé</h3><p>Profil {people[candidate.member.profile]+' ('+candidate.member.profile+')'}. Les deux comptes autorisés pourront consulter et modifier les données des deux profils.</p>
  <div className="duo-progress"><div><small>Sur cet appareil</small><b>{data?summarize(data).sessions:0}</b><small>bilans enregistrés</small></div><div><small>Dans le duo</small><b>{summarize(candidate.remote.payload).sessions}</b><small>bilans enregistrés</small></div></div>
  {candidate.existing?<button className="primary" onClick={()=>store.join(false)}>Reprendre ma copie privée</button>:<><p className="muted">La copie v0.7 d’origine n’est jamais effacée. Le choix de fusion envoie aussi les données locales des deux profils au duo.</p><button className="primary" onClick={()=>store.join(true)}>Fusionner mes données locales</button><button className="full" onClick={()=>store.join(false)}>Récupérer uniquement le duo</button></>}
  <button className="full" onClick={()=>void store.cancelJoin()}>Annuler</button>

@@ -30,7 +30,7 @@ export default function GuidedWorkout({day,date,data,actions,rest}:{day:Day;date
  {current?<><div className="guided-heading"><div><small>Bloc {current.block+1}/{stepCount} · {completed}/{rounds.length} étapes traitées</small><h2>Série {current.round+1} sur {current.rounds}</h2></div><button className="small-button" onClick={()=>move(rounds.length)}>Bilan</button></div>
  <div className="duo-cards">{persons.map(p=>{
  const e=current.assigned[p],s=current.round;
- if(!e||s>=e.prescription[1])return <article className="person-panel waiting" key={p}><span className="profile-label">{people[p]}</span><h3>Récupération</h3><p className="muted">Aucune série prévue pour toi à cette étape.</p></article>;
+ if(!e||s>=e.prescription[1])return <article className="person-panel waiting" key={p}><span className="profile-label">{people[p]}</span><h3>Récupération</h3><p className="muted">Aucune série prévue à cette étape.</p></article>;
  const [name,sets]=e.prescription,k=sessionKey(date,p,e.index),ak=actualKey(date,p,e.index,s),status=setStatus(data,date,p,e.index,s),fb=data.exerciseFeedback?.[k]??{};
  const label=people[p]+' – '+name,blocked=fb.feel==='Inconfort',pain=lastDiscomfort(data,p,name,date);
  return <article key={p+e.index+':'+s} className={'person-panel '+(status==='completed'?'is-complete':status==='skipped'?'is-skipped':'')}>

@@ -3,7 +3,7 @@ import {annualDay,dateLabel,sessionState,START,END} from '../lib/calendar';
 import {effectiveWorkout,weekday} from '../lib/progression';
 import {progress} from '../lib/couple';
 
-const personName={A:'Monsieur',B:'Madame'};
+import {people as personName} from '../lib/program';
 const statusName={none:'À faire',draft:'En cours',complete:'Terminée',partial:'Bilan partiel'};
 export function Home({data,date,person,onStart,onTogether,onGo}:{data:DuoData;date:string;person:Person;onStart:()=>void;onTogether:()=>void;onGo:(page:Page)=>void}){
  const a=annualDay(date),state=sessionState(data,date,person),p=progress(data,date,weekday(date),person);
